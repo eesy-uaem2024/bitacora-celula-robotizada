@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bitácora de la célula robotizada</title>
+<meta name="claude:search" content="Sitio interactivo de documentación de una célula robotizada universitaria: brazo BCN3D Moveo, banda transportadora impresa en 3D y visión artificial que clasifica cubos por color y tamaño. Incluye simulador del ciclo, calculadoras de par y pasos, laboratorio de visión, trayectorias, resultados, fallas, análisis MES y costos. Tema oscuro industrial, estilo documentación técnica.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script>(function(){try{var t=localStorage.getItem('tema');if(!t){t=(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark'}document.documentElement.setAttribute('data-theme',t)}catch(e){document.documentElement.setAttribute('data-theme','dark')}})();</script>
+<style>
+/* Plan: hoja de control de planta. Fondo grafito, acento naranja Moveo, etiquetas mono tipo ISA, titulares condensados. Un solo tema oscuro. */
+:root{
+  --bg:#0b0f15;--bg2:#0f151e;--panel:#151c27;--panel2:#1b2433;--line:#273245;--line2:#334157;
+  --ink:#e9eef5;--mute:#93a1b5;--dim:#6b7a90;
+  --acc:#ff8a1f;--acc-soft:rgba(255,138,31,.14);--acc-ink:#1a0f00;
+  --ok:#3fb97a;--warn:#f2b84b;--bad:#ef5b5b;--info:#5aa9ff;
+  --c-red:#e5484d;--c-yel:#f5c542;--c-grn:#3fb97a;--c-blu:#4f8cff;
+  --topbg:rgba(11,15,21,.92);--zebra:rgba(255,255,255,.025);--logbg:#0a0e14;--f-disp:'Barlow Condensed','Arial Narrow',Impact,sans-serif;
+  --f-body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+
+:root[data-theme="light"]{
+  --bg:#f3f5f9;--bg2:#e8ecf3;--panel:#ffffff;--panel2:#eef1f7;--line:#d5dce8;--line2:#bfc9da;
+  --ink:#121a26;--mute:#46566d;--dim:#5b6a80;
+  --acc:#c4580a;--acc-soft:rgba(196,88,10,.11);--acc-ink:#ffffff;
+  --ok:#1d8a55;--warn:#9a6a05;--bad:#c93636;--info:#1b68c9;
+  --topbg:rgba(243,245,249,.92);--zebra:rgba(18,26,38,.035);--logbg:#f7f9fc;
+  color-scheme:light;
+}
+.themebtn{flex:none;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);background:var(--panel2);color:var(--ink);font:600 13px/1 var(--f-body);padding:8px 12px;border-radius:99px;cursor:pointer}
+.themebtn:hover{border-color:var(--acc)}
+.themebtn svg{width:16px;height:16px;flex:none}
+.themebtn .sun{display:none}
+:root[data-theme="light"] .themebtn .sun{display:block}
+:root[data-theme="light"] .themebtn .moon{display:none}
+@media (max-width:640px){.themebtn span{display:none}.themebtn{padding:9px}}
+.th-light{display:none!important}
+:root[data-theme="light"] .th-light{display:block!important}
+:root[data-theme="light"] .th-dark{display:none!important}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--f-body);-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:var(--acc)}
+h1,h2,h3{font-family:var(--f-disp);font-weight:700;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:.005em}
+p{margin:0 0 1em;max-width:68ch}
+code,.mono{font-family:var(--f-mono);font-size:.86em}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+.skip{position:absolute;left:-999px;top:8px;background:var(--acc);color:var(--acc-ink);padding:8px 14px;border-radius:6px;z-index:100;font-weight:600}
+.skip:focus{left:12px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* barra superior */
+.top{position:sticky;top:0;z-index:50;background:var(--topbg);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;height:56px}
+.brand{font:700 20px/1 var(--f-disp);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);text-decoration:none;white-space:nowrap}
+.brand b{color:var(--acc)}
+.top nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.top nav::-webkit-scrollbar{display:none}
+.top nav a{color:var(--mute);text-decoration:none;font:500 14px/1 var(--f-body);padding:10px 11px;border-radius:6px;white-space:nowrap}
+.top nav a:hover{color:var(--ink);background:var(--panel)}
+.top nav a.on{color:var(--acc-ink);background:var(--acc)}
+
+/* secciones */
+section.sec{padding:76px 0 8px;border-top:1px solid var(--line)}
+.tag{display:inline-flex;gap:8px;align-items:center;font:500 12px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin-bottom:14px}
+.tag::before{content:"";width:18px;height:2px;background:var(--acc)}
+h2{font-size:clamp(34px,5vw,54px);text-transform:uppercase;margin-bottom:14px}
+h3{font-size:24px;margin-bottom:8px}
+.lead{font-size:19px;color:var(--mute);max-width:70ch;margin-bottom:28px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media (max-width:900px){.g3,.g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.g2,.g3,.g4,.g5{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;min-width:0}
+.card.flat{background:transparent}
+.note{border-left:3px solid var(--acc);background:var(--acc-soft);padding:12px 16px;border-radius:0 8px 8px 0;color:var(--ink);font-size:15.5px;margin:18px 0;max-width:80ch}
+.note.warn{border-color:var(--warn);background:rgba(242,184,75,.1)}
+.small{font-size:14px;color:var(--mute)}
+.pill{display:inline-block;font:500 11.5px/1 var(--f-mono);letter-spacing:.04em;padding:5px 8px;border-radius:99px;border:1px solid var(--line2);color:var(--mute);white-space:nowrap}
+.pill.ok{color:var(--ok);border-color:rgba(63,185,122,.5);background:rgba(63,185,122,.1)}
+.pill.warn{color:var(--warn);border-color:rgba(242,184,75,.5);background:rgba(242,184,75,.1)}
+.pill.bad{color:var(--bad);border-color:rgba(239,91,91,.5);background:rgba(239,91,91,.1)}
+.pill.info{color:var(--info);border-color:rgba(90,169,255,.5);background:rgba(90,169,255,.1)}
+.btn{font:600 15px/1 var(--f-body);border:1px solid var(--line2);background:var(--panel2);color:var(--ink);padding:11px 16px;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--acc)}
+.btn.pri{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.stop{background:var(--bad);border-color:var(--bad);color:#1c0505}
+.btn.sm{padding:8px 12px;font-size:13.5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.chip{font:500 13.5px/1 var(--f-body);padding:9px 13px;border-radius:99px;border:1px solid var(--line2);background:transparent;color:var(--mute);cursor:pointer}
+.chip:hover{color:var(--ink);border-color:var(--mute)}
+.chip[aria-pressed="true"],.chip[aria-selected="true"]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--acc);margin:4px 0}
+select,input[type=number],input[type=search]{font:500 15px var(--f-body);background:var(--bg2);color:var(--ink);border:1px solid var(--line2);border-radius:8px;padding:9px 10px;max-width:100%}
+label{font-size:14px;color:var(--mute)}
+.fld{display:grid;gap:2px;margin-bottom:10px}
+.fld .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.fld .row output{font:500 15px var(--f-mono);color:var(--ink)}
+
+/* tablas */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 11.5px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);background:var(--bg2);position:sticky;top:0;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tbody tr:hover{background:var(--zebra)}
+tr.hit{background:var(--acc-soft)}
+tr.hit td:first-child{box-shadow:inset 3px 0 var(--acc)}
+
+/* evidencias */
+.mosaic{columns:3 250px;column-gap:14px}
+.mosaic button{break-inside:avoid;margin:0 0 14px;display:block;width:100%;padding:0;border:1px solid var(--line);background:var(--panel);border-radius:12px;overflow:hidden;cursor:zoom-in;text-align:left;color:var(--ink)}
+.mosaic button:hover{border-color:var(--acc)}
+.mosaic img{width:100%;height:auto;display:block}
+.mosaic span{display:block;font-size:13.5px;line-height:1.4;padding:9px 12px 11px;color:var(--mute)}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.strip button{padding:0;border:1px solid var(--line);background:var(--panel);border-radius:10px;overflow:hidden;cursor:zoom-in;text-align:left;color:var(--ink);display:flex;flex-direction:column}
+.strip button:hover{border-color:var(--acc)}
+.strip img{width:100%;aspect-ratio:3/4;object-fit:cover}
+.strip span{font-size:12.5px;line-height:1.35;padding:8px 10px 10px;color:var(--mute)}
+/* hero */
+/* hero */
+.hero{padding:48px 0 40px;position:relative}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 70% at 78% 30%,var(--acc-soft),transparent 70%);pointer-events:none}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:40px;align-items:center;position:relative}
+@media (max-width:980px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(34px,4.3vw,56px);text-transform:uppercase;margin:6px 0 18px}
+.hero h1 em{font-style:normal;color:var(--acc)}
+.hero .meta{font:500 12.5px/1.6 var(--f-mono);color:var(--dim);letter-spacing:.05em;text-transform:uppercase}
+
+.hero figure{margin:0;position:relative}
+.hm{position:relative;display:flex;justify-content:flex-end;padding-bottom:40px}
+.vid{position:relative;width:min(100%,330px);border-radius:18px;overflow:hidden;border:1px solid var(--line2);background:#000;box-shadow:0 34px 70px -28px rgba(0,0,0,.6)}
+.vid video{display:block;width:100%;height:auto;aspect-ratio:464/832;object-fit:cover}
+.vid .tagv{position:absolute;left:10px;top:10px;font:600 11px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.55);backdrop-filter:blur(4px);padding:6px 9px;border-radius:99px;display:flex;align-items:center;gap:6px}
+.vid .tagv::before{content:"";width:7px;height:7px;border-radius:50%;background:#ef5b5b;animation:pulso 2s infinite}
+.pip{position:absolute;left:0;bottom:0;width:56%;z-index:2}.pip{overflow:hidden}.pip .tagp{position:absolute;left:10px;bottom:10px;font:600 11px/1 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;color:#fff;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);padding:6px 9px;border-radius:99px}@media (max-width:980px){.pip .tagp{font-size:10px}}
+.pip.twin{box-shadow:0 24px 50px -20px rgba(0,0,0,.65),0 0 0 1px var(--line)}
+@media (max-width:980px){.hero figure{order:-1}.hm{flex-direction:column;align-items:center;padding-bottom:0}.pip{position:static;width:100%;margin-top:16px}}
+
+.twin{border:1px solid var(--line2);border-radius:14px;overflow:hidden;background:var(--panel);box-shadow:0 30px 60px -30px rgba(0,0,0,.55),0 0 0 1px var(--line)}
+.twin .bar{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);background:var(--panel2);font:500 12px/1 var(--f-mono);color:var(--mute);letter-spacing:.04em}
+.twin .bar i{width:9px;height:9px;border-radius:50%;background:var(--line2);display:inline-block}
+.twin .bar{white-space:nowrap;overflow:hidden}.twin .bar b{color:var(--ink);font:700 13px var(--f-body);margin-left:4px}.twin .bar .sub{overflow:hidden;text-overflow:ellipsis}@media (max-width:520px){.twin .bar .sub{display:none}}
+.twin .bar .live{margin-left:auto;display:inline-flex;align-items:center;gap:6px;color:var(--ok)}
+.twin .bar .live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 var(--ok);animation:pulso 2s infinite}
+@keyframes pulso{0%{box-shadow:0 0 0 0 rgba(63,185,122,.55)}70%{box-shadow:0 0 0 7px rgba(63,185,122,0)}100%{box-shadow:0 0 0 0 rgba(63,185,122,0)}}
+.twin img{width:100%;height:auto;display:block}
+.hero figcaption{font:400 12.5px/1.4 var(--f-mono);color:var(--dim);margin-top:10px}
+.kf{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.kf b{display:block;font:700 40px/1 var(--f-disp);color:var(--ink)}
+.kf b small{font-size:.5em;color:var(--acc);margin-left:4px}
+.kf span{font-size:13.5px;color:var(--mute);line-height:1.35;display:block;margin-top:6px}
+.safe{display:grid;grid-template-columns:auto 1fr;gap:18px;background:rgba(239,91,91,.08);border:1px solid rgba(239,91,91,.45);border-radius:12px;padding:20px 22px;margin-top:28px}
+.safe .ico{width:44px;height:44px;border-radius:50%;background:var(--bad);color:#1c0505;display:grid;place-items:center;font:700 26px var(--f-disp)}
+.safe h3{color:var(--bad);margin-bottom:6px}
+.safe ul{margin:0;padding-left:18px;color:var(--ink)}
+.safe li{margin:3px 0}
+
+/* esencial */
+details.es{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+details.es summary{list-style:none;cursor:pointer;padding:18px 20px;display:flex;gap:14px;align-items:flex-start}
+details.es summary::-webkit-details-marker{display:none}
+details.es .num{font:500 12px/1 var(--f-mono);color:var(--acc);padding-top:6px}
+details.es h3{margin:0 0 4px;font-size:26px}
+details.es summary p{margin:0;color:var(--mute);font-size:15px}
+details.es .more{padding:0 20px 18px 54px;color:var(--ink);font-size:15.5px}
+details.es[open]{border-color:var(--acc)}
+details.es .more ul{margin:6px 0 0;padding-left:18px}
+
+/* historia */
+.phases{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin:0 0 18px;position:relative}
+.phases::before{content:"";position:absolute;left:0;right:0;top:22px;height:2px;background:var(--line2)}
+.ph{background:none;border:0;color:var(--mute);cursor:pointer;padding:0 6px;text-align:center;position:relative;font:500 13px/1.3 var(--f-body)}
+.ph i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;margin:0 auto 8px;background:var(--bg);border:2px solid var(--line2);font:700 20px var(--f-disp);font-style:normal;color:var(--ink)}
+.ph[aria-selected="true"] i{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.ph[aria-selected="true"]{color:var(--ink)}
+.ph.pivot i{border-style:dashed}
+@media (max-width:640px){.ph{font-size:11px;padding:0 1px}.ph i{width:36px;height:36px;font-size:17px}.phases::before{top:18px}}
+.phpanel{display:grid;grid-template-columns:1.2fr .8fr;gap:20px;align-items:start}
+@media (max-width:800px){.phpanel{grid-template-columns:minmax(0,1fr)}}
+.phpanel img{border-radius:8px;border:1px solid var(--line);width:100%;max-height:340px;object-fit:cover}
+.dl{display:grid;grid-template-columns:110px 1fr;gap:6px 14px;font-size:15.5px;margin:0}
+.dl dt{font:500 11.5px/1.7 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.dl dd{margin:0}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#inicio">Célula <b>Moveo</b></a>
+    <nav aria-label="Secciones" id="nav">
+      <a href="#inicio">Inicio</a><a href="#esencial">Esencial</a><a href="#historia">Historia</a><a href="#par">Par</a><a href="#pasos">Pasos</a><a href="#ciclo">Ciclo</a><a href="#vision">Visión</a><a href="#trayectorias">Trayectorias</a><a href="#conexiones">Conexiones</a><a href="#resultados">Resultados</a><a href="#fallas">Fallas</a><a href="#mes">MES</a><a href="#costos">Costos</a><a href="#evidencias">Evidencias</a><a href="#galeria">Galería</a><a href="#cierre">Cierre</a>
+    </nav>
+    <button class="themebtn" id="themebtn" type="button" aria-label="Cambiar entre modo claro y oscuro" aria-pressed="false">
+      <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <span id="themelbl">Modo claro</span>
+    </button>
+  </div>
+</header>
+
+<main id="contenido">
+<!-- INICIO -->
+<section class="hero" id="inicio">
+  <div class="wrap">
+    <div>
+      <div class="meta">Bitácora de evidencia · UAEM · Ing. en Robótica y Sistemas de Manufactura Industrial</div>
+      <h1>Célula robotizada que clasifica cubos por <em>color</em> y <em>tamaño</em></h1>
+      <p class="lead" style="margin-bottom:22px">Del brazo de seis ejes WE-R2.4 al manipulador BCN3D Moveo: una banda impresa en 3D, una cámara cenital y una interfaz web que decide, detiene la banda y recoge solo los cubos válidos de 5 y 7 cm.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn pri" href="#ciclo">Probar el ciclo</a>
+        <a class="btn" href="#resultados">Ver resultados</a>
+        <a class="btn" href="#historia">Cómo llegamos aquí</a>
+      </div>
+    </div>
+    <figure>
+      <div class="hm">
+        <div class="vid">
+          <video id="herovid" src="vid/celula.mp4" poster="vid/poster.jpg" autoplay muted loop playsinline controls preload="auto" aria-label="Video de la célula: el brazo Moveo toma un cubo verde de la banda"></video>
+          <span class="tagv">Célula real</span>
+        </div>
+        <div class="twin pip">
+          <img src="img/celula-vista.jpg" alt="Vista general de la célula: Moveo, banda impresa, cubos de colores, estación de carrete y la laptop con el gemelo digital" width="1400" height="1000">
+          <span class="tagp">Vista general · gemelo en la laptop</span>
+        </div>
+      </div>
+      <figcaption>Video de la célula real: el Moveo toma un cubo verde de la banda. Abajo, vista general de la célula; en la pantalla de la laptop se ve el gemelo digital, que se mueve antes que el brazo físico.</figcaption>
+    </figure>
+  </div>
+  <div class="wrap" style="display:block;margin-top:34px">
+    <div class="grid g5" id="kfs">
+      <div class="kf"><b>5<small>+ pinza</small></b><span>articulaciones del Moveo y gripper con servo MG996R</span></div>
+      <div class="kf"><b>8</b><span>clases posibles: 4 colores por 2 tamaños (5 y 7 cm)</span></div>
+      <div class="kf"><b>4.444</b><span>pulsos por grado en cada eje (1600 pulsos por vuelta)</span></div>
+      <div class="kf"><b>111.5<small>s</small></b><span>ciclo promedio medido en la corrida de validación</span></div>
+      <div class="kf"><b>6,802<small>MXN</small></b><span>valor aproximado de los materiales de la célula</span></div>
+    </div>
+    <div class="safe" role="note">
+      <div class="ico" aria-hidden="true">!</div>
+      <div>
+        <h3>Si estás frente al brazo</h3>
+        <ul>
+          <li>Mantén manos y cuerpo fuera del alcance mientras el modo automático esté activo.</li>
+          <li>El botón PARADA de la interfaz y el pulsador normalmente cerrado (GPIO34) detienen todo de inmediato.</li>
+          <li>Si el enlace USB se interrumpe, el ESP32 corta los actuadores a los 1.5 s sin latido del programa.</li>
+          <li>Prueba el paro antes del primer movimiento y trabaja con el brazo apoyado y supervisión.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ESENCIAL -->
+<section class="sec" id="esencial">
+  <div class="wrap">
+    <div class="tag">01 · Resumen</div>
+    <h2>Lo esencial en un minuto</h2>
+    <p class="lead">Seis piezas hacen que un cubo puesto en la banda termine clasificado. Abre cada tarjeta para ver los datos.</p>
+    <div class="grid g3">
+      <details class="es"><summary><span class="num">A</span><div><h3>Cerebro</h3><p>PC con Python y un ESP32 que mueve los motores.</p></div></summary>
+        <div class="more">La PC ejecuta visión, máquina de estados, cinemática inversa e interfaz web. El ESP32 genera los pulsos STEP/DIR con un temporizador de 50 µs, limita la frecuencia a 3000 Hz y vigila el latido.</div></details>
+      <details class="es"><summary><span class="num">B</span><div><h3>Interfaz web</h3><p>BRAZO Motion Studio, en el navegador.</p></div></summary>
+        <div class="more">Control manual, trayectorias enseñadas, editor de visión, panel de producción y gemelo digital. El servidor corre en la propia PC (127.0.0.1:8765).</div></details>
+      <details class="es"><summary><span class="num">C</span><div><h3>Gemelo digital</h3><p>El brazo virtual se mueve antes que el real.</p></div></summary>
+        <div class="more">Un modelo web del Moveo, sincronizado con el control, permitió detectar singularidades y ajustar límites sin exponer el hardware a colisiones.</div></details>
+      <details class="es"><summary><span class="num">D</span><div><h3>Visión</h3><p>Cámara cenital que mide color y tamaño.</p></div></summary>
+        <div class="more">1280×720 a 850 mm de altura. Homografía a milímetros, fondo aprendido, color en HSV y lado aparente comparado con L5 = 58.35 mm y L7 = 81.1 mm (±9 mm).</div></details>
+      <details class="es"><summary><span class="num">E</span><div><h3>Banda</h3><p>500 mm de largo, impresa en 3D.</p></div></summary>
+        <div class="more">Cadena de 68 eslabones (paso 15.24 mm), 29 piezas STL y 4 rodamientos 627ZZ. La versión final usa un puente H TC1508A con PWM: dos sentidos y velocidad ajustable.</div></details>
+      <details class="es"><summary><span class="num">F</span><div><h3>Seguridad y datos</h3><p>Paro, watchdog y registro de producción.</p></div></summary>
+        <div class="more">Pulsador NC en GPIO34, watchdog de 1.5 s y registro de piezas, eventos y telemetría en CSV, con envío de estado a una hoja de cálculo de Google.</div></details>
+    </div>
+  </div>
+</section>
+
+<!-- HISTORIA -->
+<section class="sec" id="historia">
+  <div class="wrap">
+    <div class="tag">02 · Historia del proyecto</div>
+    <h2>Dos iteraciones y un giro</h2>
+    <p class="lead">El equipo construyó primero el brazo abierto WE-R2.4. Un cálculo de par explicó por qué no sostenía su peso y obligó a cambiar de plataforma. Selecciona una fase.</p>
+    <div class="phases" role="tablist" aria-label="Fases del proyecto" id="phases"></div>
+    <div class="card phpanel" id="phpanel" role="tabpanel" aria-live="polite"></div>
+
+    <h3 style="margin-top:46px">WE-R2.4 frente a BCN3D Moveo</h3>
+    <div class="chips" id="mxchips" role="group" aria-label="Filtrar comparación"></div>
+    <div class="tw"><table><thead><tr><th>Parámetro</th><th>WE-R2.4 · iteración 1</th><th>BCN3D Moveo · iteración 2</th></tr></thead><tbody id="mx"></tbody></table></div>
+
+    <h3 style="margin-top:46px">Propuesta original y lo entregado</h3>
+    <p class="small" style="max-width:80ch">La propuesta «Tecnologías 4.0 en celda de producción» se ajustó donde el tiempo o el hardware lo exigieron. El núcleo (visión, manipulación con cinemática y datos de producción) se cumplió.</p>
+    <div class="chips" id="pvchips" role="group" aria-label="Filtrar por resultado"></div>
+    <div class="tw"><table><thead><tr><th>Elemento</th><th>Planteamiento original</th><th>Resultado</th><th>Estado</th></tr></thead><tbody id="pv"></tbody></table></div>
+  </div>
+</section>
+<style>
+.gauge{height:14px;border-radius:99px;background:var(--bg2);border:1px solid var(--line2);position:relative;overflow:hidden}
+.gauge i{position:absolute;left:0;top:0;bottom:0;background:var(--bad);transition:width .25s,background .25s}
+.verdict{font:700 44px/1 var(--f-disp);margin:6px 0}
+.big{font:700 34px/1 var(--f-disp);font-variant-numeric:tabular-nums}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.kv div{background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.kv small{display:block;font:500 10.5px/1.3 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.kv b{font:700 26px/1.2 var(--f-disp);font-variant-numeric:tabular-nums}
+.kv b span{font:500 12px var(--f-mono);color:var(--mute)}
+.fx{font:500 14px/1.5 var(--f-mono);background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--mute);overflow-x:auto;white-space:nowrap}
+
+.tg2{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:20px}@media (max-width:900px){.tg2{grid-template-columns:minmax(0,1fr)}}
+/* simulador */
+.simbox{background:#0a0e14;border:1px solid var(--line2);border-radius:12px;overflow:hidden}
+.simbox canvas{display:block;width:100%;height:auto}
+.simbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;padding:14px;border-top:1px solid var(--line);background:var(--panel)}
+.simbar .fld{margin:0;min-width:130px}
+.fsm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0}
+@media (max-width:700px){.fsm{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.fsm div{border:1px solid var(--line2);border-radius:8px;padding:10px 12px;font:500 12px/1.35 var(--f-mono);color:var(--dim);background:var(--panel)}
+.fsm div.on{border-color:var(--acc);color:var(--ink);background:var(--acc-soft)}
+.fsm div small{display:block;margin-top:4px;color:var(--mute);font:400 12px/1.35 var(--f-body)}
+.log{font:400 13px/1.55 var(--f-mono);background:var(--logbg);border:1px solid var(--line);border-radius:8px;height:210px;overflow:auto;padding:10px 12px;color:var(--mute)}
+.log b{color:var(--acc);font-weight:500}
+.log .r{color:var(--bad)}.log .g{color:var(--ok)}
+.stages{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.stages li{counter-increment:s;display:flex;gap:10px;align-items:baseline;padding:8px 10px;border-radius:8px;border:1px solid var(--line);font-size:14.5px;color:var(--mute)}
+.stages li::before{content:counter(s);font:700 17px var(--f-disp);color:var(--dim);width:18px}
+.stages li.on{border-color:var(--acc);color:var(--ink);background:var(--acc-soft)}
+.stages li.on::before{color:var(--acc)}
+.cnt{display:flex;gap:10px;flex-wrap:wrap}
+.cnt div{flex:1;min-width:90px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.cnt b{font:700 28px/1 var(--f-disp);display:block}
+.cnt small{font:500 10.5px var(--f-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--dim)}
+
+/* visión */
+.pipe{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.pipe button{flex:1;min-width:120px;text-align:left;border:1px solid var(--line2);background:var(--panel);color:var(--mute);border-radius:8px;padding:10px 12px;cursor:pointer;font:500 13.5px/1.3 var(--f-body)}
+.pipe button b{display:block;font:500 11px var(--f-mono);color:var(--dim);letter-spacing:.08em;margin-bottom:4px}
+.pipe button[aria-selected="true"]{border-color:var(--acc);color:var(--ink);background:var(--acc-soft)}
+.pipe button[aria-selected="true"] b{color:var(--acc)}
+.swatch{height:84px;border-radius:10px;border:1px solid var(--line2);display:grid;place-items:center;font:700 30px var(--f-disp);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.band{position:relative;height:56px;margin:14px 0 6px;background:var(--bg2);border:1px solid var(--line);border-radius:8px}
+.band i{position:absolute;top:0;bottom:0}
+.band .mk{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--ink);border-radius:2px;transition:left .1s}
+.band span{position:absolute;bottom:3px;font:500 10.5px var(--f-mono);color:var(--ink);transform:translateX(-50%)}
+.joint{display:grid;grid-template-columns:34px 1fr 60px;gap:10px;align-items:center;margin:8px 0;font:500 13px var(--f-mono)}
+.jbar{height:12px;background:var(--bg2);border:1px solid var(--line2);border-radius:99px;position:relative}
+.jbar i{position:absolute;top:-4px;bottom:-4px;width:4px;background:var(--acc);border-radius:2px;transition:left .35s}
+.jbar u{position:absolute;top:2px;bottom:2px;width:1px;background:var(--dim)}
+tr.cur{background:var(--acc-soft)}
+tr.cur td:first-child{box-shadow:inset 3px 0 var(--acc)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);margin-bottom:8px;cursor:pointer;font-size:15px}
+.check input{margin-top:5px;accent-color:var(--acc);width:17px;height:17px}
+.check:has(input:checked){border-color:rgba(63,185,122,.5);background:rgba(63,185,122,.07)}
+.prog{height:8px;border-radius:99px;background:var(--bg2);overflow:hidden;margin:10px 0}
+.prog i{display:block;height:100%;background:var(--acc);transition:width .25s}
+</style>
+
+<!-- PAR -->
+<section class="sec" id="par">
+  <div class="wrap">
+    <div class="tag">03 · Por qué cambió la plataforma</div>
+    <h2>Laboratorio de par</h2>
+    <p class="lead">Con el hombro extendido en horizontal, el motor debe vencer el momento del peso del brazo. Mueve los parámetros y mira cuándo el factor de seguridad cruza 1.</p>
+    <div class="chips" id="parpre" role="group" aria-label="Casos de la bitácora"></div>
+    <div class="grid g2">
+      <div class="card">
+        <div class="fld"><div class="row"><label for="pm">Masa total m</label><output id="pmo"></output></div><input id="pm" type="range" min="0.3" max="1.5" step="0.01" value="0.65"></div>
+        <div class="fld"><div class="row"><label for="pd">Distancia al centro de masa d</label><output id="pdo"></output></div><input id="pd" type="range" min="0.1" max="0.45" step="0.005" value="0.25"></div>
+        <div class="fld"><div class="row"><label for="pt">Par de retención del motor</label><output id="pto"></output></div><input id="pt" type="range" min="0.2" max="2.5" step="0.01" value="0.42"></div>
+        <div class="fld"><div class="row"><label for="pi">Relación de transmisión i</label><output id="pio"></output></div><input id="pi" type="range" min="1" max="12" step="0.1" value="3.5"></div>
+        <div class="fld"><div class="row"><label for="pe">Eficiencia η</label><output id="peo"></output></div><input id="pe" type="range" min="0.5" max="1" step="0.01" value="0.9"></div>
+        <div class="fx">τ_req = m · g · d &nbsp;|&nbsp; FS = (τ_motor · i · η) / τ_req</div>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 420 130" role="img" aria-label="Brazo horizontal con su peso aplicado en el centro de masa" style="width:100%;height:auto">
+          <rect x="14" y="40" width="26" height="58" rx="4" fill="var(--line)"/>
+          <circle cx="40" cy="69" r="12" fill="var(--acc)"/>
+          <rect x="40" y="62" width="360" height="14" rx="7" fill="var(--line2)"/>
+          <g id="lev"><line id="levl" x1="40" y1="108" x2="190" y2="108" stroke="var(--mute)" stroke-width="1.5"/><line x1="40" y1="102" x2="40" y2="114" stroke="var(--mute)"/><line id="levr" x1="190" y1="102" x2="190" y2="114" stroke="var(--mute)"/>
+          <text id="levt" x="115" y="124" fill="var(--mute)" font-size="12" font-family="JetBrains Mono,monospace" text-anchor="middle">d = 0.25 m</text>
+          <circle id="com" cx="190" cy="69" r="7" fill="var(--warn)" stroke="var(--bg)" stroke-width="2"/>
+          <line id="arr" x1="190" y1="76" x2="190" y2="100" stroke="var(--warn)" stroke-width="2.5"/><path id="arh" d="M184 94 L190 104 L196 94Z" fill="var(--warn)"/>
+          <text id="wt" x="190" y="30" fill="var(--warn)" font-size="13" font-family="JetBrains Mono,monospace" text-anchor="middle">m·g = 6.38 N</text></g>
+        </svg>
+        <div class="kv">
+          <div><small>τ requerido</small><b id="r1">–<span> N·m</span></b></div>
+          <div><small>τ disponible</small><b id="r2">–<span> N·m</span></b></div>
+          <div><small>i mínima para FS 1.5</small><b id="r4">–<span> : 1</span></b></div>
+        </div>
+        <div class="verdict" id="r3">FS</div>
+        <div class="gauge" aria-hidden="true"><i id="gi" style="width:30%"></i></div>
+        <p class="small" id="r5" style="margin:10px 0 0"></p>
+      </div>
+    </div>
+    <p class="note">Los valores de partida (0.65 kg, 0.25 m, 0.42 N·m) son los ilustrativos de la bitácora, porque aún no se exportaban las propiedades físicas del CAD. En el Moveo el problema desaparece: el hombro usa dos motores NEMA 23 en paralelo con correas GT2.</p>
+  </div>
+</section>
+
+<!-- PASOS -->
+<section class="sec" id="pasos">
+  <div class="wrap">
+    <div class="tag">04 · Del ángulo al pulso</div>
+    <h2>Pasos, pinza y banda</h2>
+    <p class="lead">Tres cuentas que el firmware hace todo el tiempo: cuántos pulsos vale un grado, qué ancho de pulso abre la pinza y cuánto tarda un cubo en llegar a cada línea.</p>
+    <div class="grid g3">
+      <div class="card">
+        <h3>Pulsos y frecuencia</h3>
+        <div class="fld"><div class="row"><label for="sa">Eje</label></div><select id="sa"></select></div>
+        <div class="fld"><div class="row"><label for="ss">Pulsos por vuelta (con micropasos)</label></div><input id="ss" type="number" value="1600" min="200" step="200"></div>
+        <div class="fld"><div class="row"><label for="sg">Variación de ángulo</label><output id="sgo"></output></div><input id="sg" type="range" min="5" max="180" step="1" value="77"></div>
+        <div class="fld"><div class="row"><label for="st">Tiempo del movimiento</label><output id="sto"></output></div><input id="st" type="range" min="0.5" max="10" step="0.1" value="3"></div>
+        <div class="kv">
+          <div><small>pulsos por grado</small><b id="s1">–</b></div>
+          <div><small>velocidad pico</small><b id="s2">–<span> °/s</span></b></div>
+          <div><small>frecuencia pico</small><b id="s3">–<span> Hz</span></b></div>
+          <div><small>tiempo mínimo</small><b id="s4">–<span> s</span></b></div>
+        </div>
+        <p class="small" id="s5" style="margin:0"></p>
+        <p class="small" style="margin-top:8px">Perfil quíntico s(t) = 10t³ − 15t⁴ + 6t⁵: su velocidad máxima es 1.875 veces la promedio y su aceleración máxima 5.77 Δθ/T².</p>
+      </div>
+      <div class="card">
+        <h3>Ancho de pulso de la pinza</h3>
+        <div class="fld"><div class="row"><label for="ga">Ángulo ordenado</label><output id="gao"></output></div><input id="ga" type="range" min="0" max="180" step="1" value="90"></div>
+        <div class="chips" id="gpre"></div>
+        <div class="kv"><div><small>ancho de pulso</small><b id="g1">–<span> µs</span></b></div><div><small>estado</small><b id="g2" style="font-size:20px">–</b></div></div>
+        <div class="fx">µs = 1000 + θ · 1000 / 180</div>
+        <svg viewBox="0 0 260 90" style="width:100%;height:auto;margin-top:12px" role="img" aria-label="Pinza con apertura según el ángulo">
+          <rect x="0" y="40" width="260" height="10" fill="var(--panel2)"/>
+          <g id="jawL"><rect x="0" y="0" width="14" height="70" rx="4" fill="var(--acc)"/></g>
+          <g id="jawR"><rect x="0" y="0" width="14" height="70" rx="4" fill="var(--acc)"/></g>
+          <rect id="gcube" x="95" y="12" width="70" height="58" rx="3" fill="#e5484d" opacity=".0"/>
+        </svg>
+        <p class="small" style="margin:8px 0 0">20° abre con holgura para el cubo de 70 mm. 90° sujeta el de 7 cm y 120° el de 5 cm.</p>
+      </div>
+      <div class="card">
+        <h3>Banda y líneas de visión</h3>
+        <div class="fld"><div class="row"><label for="bv">Velocidad de la banda (ilustrativa)</label><output id="bvo"></output></div><input id="bv" type="range" min="5" max="100" step="1" value="30"></div>
+        <div class="kv">
+          <div><small>cadena</small><b id="b1">–<span> mm</span></b></div>
+          <div><small>a DECISION · 243 mm</small><b id="b2">–<span> s</span></b></div>
+          <div><small>a AGARRE · 320 mm</small><b id="b3">–<span> s</span></b></div>
+          <div><small>a fin de zona · 430 mm</small><b id="b4">–<span> s</span></b></div>
+        </div>
+        <div class="fx">cadena = 68 eslabones × 15.24 mm</div>
+        <p class="small" style="margin:10px 0 0">El motor de la banda es de 6 V y 14 mA; el porcentaje de PWM no mide mm/s. Con el TC1508A la velocidad se ajusta de 0 a 100 % en PWM de 1 kHz y 8 bits.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CICLO -->
+<section class="sec" id="ciclo">
+  <div class="wrap">
+    <div class="tag">05 · Operación autónoma</div>
+    <h2>Simulador del ciclo</h2>
+    <p class="lead">Coloca un cubo y sigue las seis etapas: transporte, decisión por visión, paro sincronizado, recogida, depósito y reanudación. Un cubo de tamaño o color no válido pasa de largo sin que el brazo intervenga.</p>
+    <div class="simbox">
+      <canvas id="cv" width="1000" height="420" role="img" aria-label="Vista superior de la banda, las líneas DECISION y AGARRE y el brazo Moveo"></canvas>
+      <div class="simbar">
+        <div class="fld"><label for="cs">Lado del cubo</label><select id="cs"><option value="50">5 cm</option><option value="70" selected>7 cm</option><option value="60">6 cm (no válido)</option></select></div>
+        <div class="fld"><label for="cc">Color</label><select id="cc"><option value="ROJO">Rojo</option><option value="AMARILLO">Amarillo</option><option value="VERDE">Verde</option><option value="AZUL" selected>Azul</option><option value="NARANJA">Naranja (no válido)</option></select></div>
+        <div class="fld"><label for="cv2">Velocidad de banda</label><input id="cv2" type="range" min="10" max="60" value="25" style="min-width:120px"></div>
+        <div class="fld"><label for="cx">Tiempo simulado</label><select id="cx"><option value="1">×1</option><option value="4">×4</option><option value="8" selected>×8</option><option value="20">×20</option></select></div>
+        <button class="btn pri" id="bput">Colocar cubo</button>
+        <button class="btn" id="brnd">Cubo aleatorio</button>
+        <button class="btn" id="bauto" aria-pressed="false">Alimentación automática</button>
+        <button class="btn stop" id="bstop">PARADA</button>
+      </div>
+    </div>
+    <div class="fsm" id="fsm" aria-label="Estados de la máquina de estados"></div>
+    <div class="grid g2">
+      <div>
+        <h3>Etapas del ciclo</h3>
+        <ol class="stages" id="stages"></ol>
+        <div class="cnt" style="margin-top:14px"><div><b id="n1">0</b><small>recogidos</small></div><div><b id="n2">0</b><small>rechazados</small></div><div><b id="n3">–</b><small>último ciclo (s sim.)</small></div></div>
+      </div>
+      <div>
+        <h3>Comandos enviados</h3>
+        <div class="log" id="log" role="log" aria-live="off"></div>
+      </div>
+    </div>
+    <p class="note warn">Es una simulación didáctica. Los tiempos del brazo se arman con pasos de 3.0 s como en las trayectorias enseñadas; el ciclo real medido promedió 111.5 s e incluye la espera del cubo y la visión.</p>
+  </div>
+</section>
+
+<!-- VISION -->
+<section class="sec" id="vision">
+  <div class="wrap">
+    <div class="tag">06 · Visión artificial</div>
+    <h2>Cómo decide la cámara</h2>
+    <p class="lead">Cada fotograma pasa por seis pasos. Después prueba por tu cuenta cómo se clasifica un color en HSV y un lado medido en milímetros.</p>
+    <div class="pipe" id="pipe" role="tablist" aria-label="Pasos del procesamiento"></div>
+    <div class="card phpanel" id="pipep" role="tabpanel" aria-live="polite"></div>
+    <div class="grid g2" style="margin-top:20px">
+      <div class="card">
+        <h3>Clasificador de color (HSV de OpenCV)</h3>
+        <div class="chips" id="hpre"></div>
+        <div class="fld"><div class="row"><label for="hh">H · matiz 0 a 179</label><output id="hho"></output></div><input id="hh" type="range" min="0" max="179" value="100"></div>
+        <div class="fld"><div class="row"><label for="hs">S · saturación</label><output id="hso"></output></div><input id="hs" type="range" min="0" max="255" value="200"></div>
+        <div class="fld"><div class="row"><label for="hv">V · valor</label><output id="hvo"></output></div><input id="hv" type="range" min="0" max="255" value="220"></div>
+        <div class="swatch" id="hsw">AZUL</div>
+        <p class="small" id="hnote" style="margin:10px 0 0"></p>
+      </div>
+      <div class="card">
+        <h3>Clasificador de tamaño</h3>
+        <div class="fld"><div class="row"><label for="zl">Lado aparente medido</label><output id="zlo"></output></div><input id="zl" type="range" min="30" max="100" step="0.05" value="58.35"></div>
+        <div class="band" id="zband"></div>
+        <div class="big" id="zr" style="margin-top:20px">–</div>
+        <p class="small" style="margin:8px 0 0">La cámara está a 850 mm, así que la cara superior se ve más grande que el cubo real. Por eso el criterio usa los valores medidos L5 y L7, no 50 y 70 mm nominales. Lo que cae fuera de ambas bandas se rechaza.</p>
+      </div>
+    </div>
+    <h3 style="margin-top:30px">Parámetros registrados</h3>
+    <div class="tw"><table><tbody>
+      <tr><td>Área calibrada</td><td class="n">500 × 100 mm · 0.5 mm por píxel</td></tr>
+      <tr><td>Resolución y altura de cámara</td><td class="n">1280 × 720 · 850 mm</td></tr>
+      <tr><td>Líneas DECISION, AGARRE y fin de zona</td><td class="n">243 · 320 · 430 mm</td></tr>
+      <tr><td>Punto de recogida y tolerancia</td><td class="n">(440, 50) mm · ±52 / ±48 mm</td></tr>
+      <tr><td>Estabilidad y retiro</td><td class="n">5 cuadros · 10 s</td></tr>
+      <tr><td>Confianza mínima</td><td class="n">0.85</td></tr>
+      <tr><td>Morfología</td><td class="n">núcleo 5 · 1 apertura · 2 cierres · fondo V ≤ 45</td></tr>
+    </tbody></table></div>
+    <p class="small" style="margin-top:10px">Cualquier cambio de posición o de resolución de la cámara obliga a repetir la calibración. Los rangos de color dependen de la iluminación del montaje.</p>
+  </div>
+</section>
+
+<!-- TRAYECTORIAS -->
+<section class="sec" id="trayectorias">
+  <div class="wrap">
+    <div class="tag">07 · Movimientos enseñados</div>
+    <h2>Trayectorias</h2>
+    <p class="lead">El operador guarda puntos con cinco ángulos y la apertura de la pinza. Elige una trayectoria y reprodúcela: los indicadores muestran dónde cae cada eje dentro de su rango.</p>
+    <div class="chips" id="tchips" role="tablist" aria-label="Trayectorias"></div>
+    <div class="grid tg2" id="tgrid">
+      <div class="tw" style="max-height:520px;overflow:auto"><table><thead><tr><th>#</th><th>Nombre</th><th class="n">J1</th><th class="n">J2</th><th class="n">J3</th><th class="n">J4</th><th class="n">J5</th><th class="n">Pinza</th><th>Etapa</th></tr></thead><tbody id="tb"></tbody></table></div>
+      <div class="card">
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap"><button class="btn pri sm" id="tplay">Reproducir</button><button class="btn sm" id="tprev" aria-label="Punto anterior">◀</button><button class="btn sm" id="tnext" aria-label="Punto siguiente">▶</button><span class="pill" id="tinfo"></span></div>
+        <div id="joints"></div>
+        <div class="kv"><div><small>punto</small><b id="tp">–</b></div><div><small>pinza</small><b id="tg" style="font-size:20px">–</b></div></div>
+      </div>
+    </div>
+    <p class="small" style="margin-top:12px" id="tsum"></p>
+    <p class="note">Los totales que muestra la interfaz equivalen a 3.3 s por punto (por ejemplo 12 × 3.3 = 39.6 s). Los límites por eje vienen de la configuración: J1 ±160°, J2 −75° a 90°, J3 ±150°, J4 ±90°, J5 ±170°.</p>
+  </div>
+</section>
+
+<!-- CONEXIONES -->
+<section class="sec" id="conexiones">
+  <div class="wrap">
+    <div class="tag">08 · Electrónica</div>
+    <h2>Conexiones y puesta en marcha</h2>
+    <p class="lead">El ESP32 manda STEP y DIR a seis drivers TB6600 y un PWM al servo y a la banda. Busca una señal o marca la lista previa a energizar.</p>
+    <div class="grid g2">
+      <div>
+        <div class="fld"><label for="gq">Buscar señal</label><input id="gq" type="search" placeholder="J2, GPIO33, banda, paro"></div>
+        <div class="tw"><table><thead><tr><th>Elemento</th><th>STEP / señal</th><th>DIR</th><th>ENA</th></tr></thead><tbody id="gt"></tbody></table></div>
+        <p class="small" style="margin-top:10px">J2 mueve dos motores (drivers 2 y 3) con la misma señal STEP/DIR para que lleguen sincronizados.</p>
+        <div class="note warn"><b>Banda con TC1508A (firmware de protocolo 4).</b> Retira la conexión fija de INT2 a GND que se usaba con un solo sentido: ahora INT2 recibe GPIO19. Con INT2 unido a GND y GPIO19 en alto habría un cortocircuito. Alimenta el módulo con 6 V, nunca con los 12 V de los drivers.</div>
+      </div>
+      <div>
+        <h3>Antes de energizar</h3>
+        <div id="chk"></div>
+        <div class="prog" aria-hidden="true"><i id="chkb" style="width:0"></i></div>
+        <div id="chkr" class="pill" role="status">0 de 6</div>
+        <div class="grid g2" style="margin-top:18px">
+          <figure style="margin:0"><img src="img/f66.jpg" alt="Electrónica en protoboard con ESP32, drivers y puente H" loading="lazy" style="border-radius:8px;border:1px solid var(--line)"><figcaption class="small">Fig. 9.3 · Electrónica en protoboard</figcaption></figure>
+          <figure style="margin:0"><img src="img/f29.jpg" alt="Drivers TB6600 rotulados con el motor NEMA 23 que controlan" loading="lazy" style="border-radius:8px;border:1px solid var(--line)"><figcaption class="small">Fig. 4.5 · Drivers TB6600 rotulados</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<style>
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:130px 1fr 48px;gap:10px;align-items:center;font-size:14.5px}
+.bar .t{height:22px;background:var(--bg2);border-radius:4px;position:relative;overflow:hidden}
+.bar .t i{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0}
+.bar b{font:700 20px var(--f-disp);text-align:right}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.tile small{font:500 10.5px/1.3 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);display:block}
+.tile b{font:700 38px/1.15 var(--f-disp);font-variant-numeric:tabular-nums}
+.tile b span{font:500 13px var(--f-mono);color:var(--mute);margin-left:4px}
+.tile p{margin:2px 0 0;font-size:13px;color:var(--mute);line-height:1.35}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.isa{display:grid;gap:8px}
+.isa button{display:grid;grid-template-columns:86px 1fr;gap:14px;text-align:left;align-items:start;border:1px solid var(--line2);background:var(--panel);color:var(--ink);padding:12px 14px;border-radius:10px;cursor:pointer;font:400 15px/1.4 var(--f-body)}
+.isa button b{font:700 22px/1 var(--f-disp);color:var(--dim);text-transform:uppercase}
+.isa button em{font-style:normal;color:var(--mute);font-size:14px}
+.isa button[aria-pressed="true"]{border-color:var(--acc);background:var(--acc-soft)}
+.isa button[aria-pressed="true"] b{color:var(--acc)}
+.isa button.mes{border-style:dashed}
+.thumb{width:72px;height:54px;object-fit:cover;border-radius:6px;border:1px solid var(--line);cursor:zoom-in;display:block}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.gal button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:0;overflow:hidden;cursor:zoom-in;text-align:left;color:var(--ink);display:flex;flex-direction:column}
+.gal img{width:100%;aspect-ratio:4/3;object-fit:cover}
+.gal span{font-size:13px;line-height:1.35;padding:9px 11px;color:var(--mute)}
+.gal button:hover{border-color:var(--acc)}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line2);border-radius:12px;padding:0;max-width:min(96vw,1100px);width:100%}
+dialog::backdrop{background:rgba(0,0,0,.78)}
+dialog img{max-height:78vh;width:100%;object-fit:contain;background:#000}
+dialog .cap{padding:12px 16px;font-size:14.5px;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.gl dt{font:700 21px var(--f-disp);color:var(--acc);margin-top:14px}
+.gl dd{margin:2px 0 0;color:var(--mute);font-size:15.5px;max-width:70ch}
+footer{margin-top:70px;border-top:1px solid var(--line);padding:34px 0 60px;color:var(--dim);font-size:14px}
+</style>
+
+<!-- RESULTADOS -->
+<section class="sec" id="resultados">
+  <div class="wrap">
+    <div class="tag">09 · Validación</div>
+    <h2>Resultados de la corrida</h2>
+    <p class="lead">Datos del panel «Producción conectada» durante la corrida de validación en hardware, por USB. Ninguna pieza válida quedó sin recoger.</p>
+    <div class="grid g5" id="tiles"></div>
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card"><h3>Qué pasó con cada pieza</h3><div class="bars" id="b-res"></div><p class="small" style="margin:12px 0 0">Total observado en la banda: 53 piezas (12 recogidas, 38 rechazadas y 3 ciclos que no terminaron).</p></div>
+      <div class="card"><h3>Recogidos por color</h3><div class="bars" id="b-col"></div><p class="small" style="margin:12px 0 0">Los 12 recogidos: 11 cubos de 7 cm y 1 de 5 cm.</p></div>
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card">
+        <h3>Tiempo de ciclo</h3>
+        <svg viewBox="0 0 440 96" style="width:100%;height:auto" role="img" aria-label="Rango del ciclo de 81 a 115.5 segundos con promedio 111.5">
+          <line x1="20" y1="50" x2="420" y2="50" stroke="var(--line)" stroke-width="2"/>
+          <rect id="cr" x="20" y="38" width="10" height="24" rx="4" fill="var(--acc)" opacity=".35"/>
+          <circle id="cm" cx="20" cy="50" r="8" fill="var(--acc)" stroke="var(--bg)" stroke-width="3"/>
+          <text x="20" y="90" fill="var(--mute)" font-size="12" font-family="JetBrains Mono,monospace" text-anchor="middle">0 s</text>
+          <text x="220" y="90" fill="var(--mute)" font-size="12" font-family="JetBrains Mono,monospace" text-anchor="middle">60 s</text>
+          <text x="420" y="90" fill="var(--mute)" font-size="12" font-family="JetBrains Mono,monospace" text-anchor="end">120 s</text>
+          <text id="cl1" fill="var(--ink)" font-size="12" font-family="JetBrains Mono,monospace" text-anchor="middle" y="24">mín 81</text>
+          <text id="cl2" fill="var(--acc)" font-size="13" font-weight="700" font-family="JetBrains Mono,monospace" text-anchor="middle" y="24">prom 111.5</text>
+        </svg>
+        <p class="small" style="margin:0">Mínimo 81 s, máximo 115.5 s. Cadencia de 0.30 cubos por minuto, 17.8 piezas por hora en automático. La desviación estándar no la reporta el panel.</p>
+      </div>
+      <div class="card">
+        <h3>OEE orientativo</h3>
+        <p class="small" style="margin-bottom:10px">Disponibilidad × rendimiento × calidad del proceso. Ajusta los factores para ver su efecto.</p>
+        <div class="fld"><div class="row"><label for="od">Disponibilidad D</label><output id="odo"></output></div><input id="od" type="range" min="0" max="100" step="0.1" value="85.2"></div>
+        <div class="fld"><div class="row"><label for="or">Rendimiento R (utilización)</label><output id="oro"></output></div><input id="or" type="range" min="0" max="100" step="0.1" value="64"></div>
+        <div class="fld"><div class="row"><label for="oc">Calidad del proceso C (12 de 15 ciclos)</label><output id="oco"></output></div><input id="oc" type="range" min="0" max="100" step="0.1" value="80"></div>
+        <div class="verdict" id="oee" style="color:var(--acc)">–</div>
+      </div>
+    </div>
+    <div class="note">La calidad de 24 % del panel cuenta como no recogidos los 38 rechazos. Rechazar piezas no válidas es el comportamiento correcto, así que ese número refleja cuántas piezas no válidas llegaron a la banda y no un error del brazo. Por eso no entra en el OEE.</div>
+
+    <h3 style="margin-top:34px">Registro de piezas</h3>
+    <div class="chips" id="evchips" role="group" aria-label="Filtrar eventos"></div>
+    <div class="tw"><table><thead><tr><th>Hora</th><th>Color</th><th>Tamaño</th><th class="n">Confianza</th><th class="n">Espera</th><th class="n">Ciclo</th><th>Resultado</th></tr></thead><tbody id="ev"></tbody></table></div>
+    <div class="grid g2" style="margin-top:20px">
+      <figure style="margin:0"><img src="img/f78.jpg" alt="Panel Producción conectada con conteo, desempeño y distribución por color" loading="lazy" style="border-radius:8px;border:1px solid var(--line)"><figcaption class="small">Fig. 12.3 · Panel de producción en la corrida</figcaption></figure>
+      <figure style="margin:0"><img src="img/f77.jpg" alt="Hoja de cálculo PRODUCCIÓN MOVEO con telemetría de la estación" loading="lazy" style="border-radius:8px;border:1px solid var(--line)"><figcaption class="small">Fig. 12.2 · Hoja «PRODUCCIÓN MOVEO», pestaña Estado, estación estacion2-moveo</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- FALLAS -->
+<section class="sec" id="fallas">
+  <div class="wrap">
+    <div class="tag">10 · Lo que salió mal</div>
+    <h2>Matriz de fallas</h2>
+    <p class="lead">Diez no conformidades documentadas, cada una con su causa y la acción que la resolvió. Filtra por sistema o busca una palabra.</p>
+    <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:end;margin-bottom:12px">
+      <div class="chips" id="fchips" role="group" aria-label="Filtrar por sistema" style="margin:0"></div>
+      <div class="fld" style="margin:0"><label for="fq">Buscar</label><input id="fq" type="search" placeholder="par, vision, banda"></div>
+      <span class="pill" id="fcount" role="status"></span>
+    </div>
+    <div class="tw"><table><thead><tr><th>ID</th><th>Sistema</th><th>No conformidad</th><th>Causa raíz</th><th>Efecto</th><th>Acción correctiva</th><th></th></tr></thead><tbody id="ft"></tbody></table></div>
+
+    <div class="grid g2" style="margin-top:34px">
+      <div class="card">
+        <h3>Lecciones de fabricación</h3>
+        <ul style="padding-left:18px;margin:0;color:var(--mute)">
+          <li style="margin-bottom:8px"><b style="color:var(--ink)">Pistas de rodadura fuera del plástico.</b> Delega rodamientos comerciales: la costura Z y la contracción FDM comprometen la concentricidad en holguras menores a 0.3 mm.</li>
+          <li style="margin-bottom:8px"><b style="color:var(--ink)">Calcula antes de imprimir.</b> Todo cambio de relación o de eslabones se valida con el factor de seguridad estático y dinámico.</li>
+          <li><b style="color:var(--ink)">El gemelo es una barrera de riesgo.</b> Simular trayectorias y cinemática inversa permitió ajustar límites sin colisionar el hardware.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Retroalimentación aplicada</h3>
+        <div class="tw" style="border:0;background:none"><table><thead><tr><th>Observación</th><th>Cambio</th></tr></thead><tbody id="fb"></tbody></table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MES -->
+<section class="sec" id="mes">
+  <div class="wrap">
+    <div class="tag">11 · Industria 4.0</div>
+    <h2>La célula como sistema MES</h2>
+    <p class="lead">El panel de producción ocupa el nivel 3 de la jerarquía ISA-95. Toca un nivel para ver qué elementos lo forman y revisa qué funciones MES cubre la célula.</p>
+    <div class="grid g2">
+      <div>
+        <div class="isa" id="isa" role="group" aria-label="Niveles ISA-95"></div>
+      </div>
+      <div>
+        <div class="chips" id="mchips" role="group" aria-label="Filtrar cobertura"></div>
+        <div class="tw"><table><thead><tr><th>Función MES</th><th>Cómo se atiende</th><th>Cobertura</th></tr></thead><tbody id="mt"></tbody></table></div>
+      </div>
+    </div>
+    <h3 style="margin-top:34px">Brechas y mejoras propuestas</h3>
+    <div class="grid g3" id="gaps"></div>
+    <div class="note" style="margin-top:22px">Cada pieza se registra con hora, color, tamaño, confianza, tiempo de espera, tiempo de ciclo, resultado y modo. Los archivos del día son tres: piezas, eventos y telemetría (a cuatro lecturas por segundo).</div>
+  </div>
+</section>
+
+<!-- COSTOS -->
+<section class="sec" id="costos">
+  <div class="wrap">
+    <div class="tag">12 · Presupuesto</div>
+    <h2>Costos y materiales</h2>
+    <p class="lead">Lo que el equipo compró y lo que ya existía en el taller o venía con el Moveo, en pesos mexicanos. Desmarca un renglón para ver cómo cambia el total.</p>
+    <div class="grid g3" style="margin-bottom:18px">
+      <div class="tile"><small>Desembolsado</small><b id="t1">–</b><p>componentes adquiridos</p></div>
+      <div class="tile"><small>Disponible sin compra</small><b id="t2">–</b><p>valor comercial aproximado</p></div>
+      <div class="tile"><small>Total de la selección</small><b id="t3" style="color:var(--acc)">–</b><p>suma de renglones marcados</p></div>
+    </div>
+    <div class="grid g2">
+      <div>
+        <h3>Adquirido</h3>
+        <div class="tw"><table><thead><tr><th></th><th>Artículo</th><th class="n">Cant.</th><th class="n">Importe</th></tr></thead><tbody id="c1"></tbody></table></div>
+      </div>
+      <div>
+        <h3>Disponible sin compra</h3>
+        <div class="tw"><table><thead><tr><th></th><th>Componente</th><th class="n">Cant.</th><th class="n">Valor</th></tr></thead><tbody id="c2"></tbody></table></div>
+        <p class="small" style="margin-top:10px">Los precios provienen de carritos de compra, comprobantes (Cults3D) o referencias de mercado, como indica la bitácora.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EVIDENCIAS -->
+<section class="sec" id="evidencias">
+  <div class="wrap">
+    <div class="tag">13 · Evidencia</div>
+    <h2>La célula en el taller</h2>
+    <p class="lead">Fotografías tomadas durante la construcción y las pruebas. Toca una imagen para verla grande.</p>
+    <h3 style="margin:26px 0 12px">Primera plataforma: WE-R2.4</h3>
+    <div class="strip" id="strip"></div>
+    <h3 style="margin:34px 0 14px">Célula con el BCN3D Moveo</h3>
+    <div class="mosaic" id="mos"></div>
+  </div>
+</section>
+
+<!-- GALERIA -->
+<section class="sec" id="galeria">
+  <div class="wrap">
+    <div class="tag">14 · Evidencia</div>
+    <h2>Galería</h2>
+    <p class="lead">Fotografías y capturas de la bitácora. Toca una imagen para verla grande.</p>
+    <div class="chips" id="gchips" role="group" aria-label="Filtrar galería"></div>
+    <div class="gal" id="gal"></div>
+  </div>
+</section>
+
+<!-- CIERRE -->
+<section class="sec" id="cierre">
+  <div class="wrap">
+    <div class="tag">15 · Cierre</div>
+    <h2>Objetivos y trabajo futuro</h2>
+    <div class="tw" style="margin-top:20px"><table><thead><tr><th>Objetivo específico</th><th>Evidencia</th><th>Valoración</th></tr></thead><tbody id="obj"></tbody></table></div>
+    <div class="grid g2" style="margin-top:26px">
+      <div class="card">
+        <h3>Conclusiones</h3>
+        <ol style="padding-left:20px;margin:0;color:var(--mute)">
+          <li style="margin-bottom:8px">Un brazo impreso en 3D depende de su transmisión: con i ≈ 3.5:1 el WE-R2.4 quedaba con FS entre 0.83 y 0.89.</li>
+          <li style="margin-bottom:8px">Con un sólar de 12 dientes a 20° el socavado aparece (Zmin = 17), de ahí la corrección de perfil o i cercana a 6.7:1.</li>
+          <li style="margin-bottom:8px">Pasar al Moveo, con NEMA 23 duplicados en el hombro y correas GT2, resolvió el par y permitió cerrar la integración.</li>
+          <li style="margin-bottom:8px">Homografía, fondo aprendido y calibración L5 y L7 dan una clasificación estable en mm.</li>
+          <li>Python hace percepción, estados y cinemática; el ESP32 genera pulsos y vigila el latido.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>Trabajo futuro</h3>
+        <ul style="padding-left:18px;margin:0;color:var(--mute)">
+          <li style="margin-bottom:8px">Fabricar y validar en banco el reductor planetario corregido, con rodamientos comerciales, para el WE-R2.4.</li>
+          <li style="margin-bottom:8px">Agregar encoders incrementales o finales de carrera para cerrar el lazo de posición.</li>
+          <li style="margin-bottom:8px">Integrar el vehículo móvil de la planta con un sensor óptico o un enlace inalámbrico que avise la llegada de cubos.</li>
+          <li>Controlar la iluminación en cabina cerrada para independizar el HSV de la luz ambiental.</li>
+        </ul>
+      </div>
+    </div>
+    <h3 style="margin-top:34px">Glosario</h3>
+    <dl class="gl" id="gl"></dl>
+    <h3 style="margin-top:34px">Referencias clave</h3>
+    <ul style="padding-left:18px;color:var(--mute);max-width:80ch">
+      <li>[1] BCN3D Technologies, «BCN3D Moveo: open source 3D printed robotic arm for educational purposes», repositorio de GitHub, licencia MIT. <a href="https://github.com/BCN3D/BCN3D-Moveo">github.com/BCN3D/BCN3D-Moveo</a></li>
+      <li>[4] K. M. Lynch y F. C. Park, <i>Modern Robotics</i>, Cambridge University Press, 2017. <a href="https://hades.mech.northwestern.edu/index.php/Modern_Robotics">hades.mech.northwestern.edu</a></li>
+      <li>La bitácora completa lista 27 referencias (visión, cinemática, ISA-95 y funciones MESA).</li>
+    </ul>
+  </div>
+  <footer>
+    <div class="wrap">
+      <p style="max-width:90ch">Universidad Autónoma del Estado de Morelos · Escuela de Estudios Superiores de Yecapixtla · Ingeniería en Robótica y Sistemas de Manufactura Industrial.<br>Equipo: Amaya Sánchez Maciel Yaretzi, García Acosta Eros Arturo, García Maldonado Ilse Carolina, Ramírez Salazar Hannie Valeria, Urueña Méndez Gabriel Edmilson.<br>Asignaturas: Inteligencia Artificial (Ing. Andrés Hernández Monfil), Industria 4.0 (Mtro. José Ernesto Pliego Sánchez) y Robótica (Ing. Cristian Germán Genis Bahena). Yecapixtla, Morelos.</p>
+      <p>Fuente: Bitácora de evidencia, versión 17, y la configuración del proyecto BRAZO Motion Studio con banda TC1508A.</p>
+    </div>
+  </footer>
+</section>
+</main>
+
+<dialog id="dlg" aria-label="Imagen ampliada"><img id="dimg" alt=""><div class="cap"><span id="dcap"></span><button class="btn sm" id="dx">Cerrar</button></div></dialog>
+<script>(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const fmt=(n,d=2)=>Number(n).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
+const mon=n=>'$'+fmt(n,2);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function chips(root,items,onPick,first){
+  root.innerHTML=''; const bs=[];
+  items.forEach((it,i)=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=it.label;b.setAttribute('aria-pressed',i===(first||0)?'true':'false');
+    b.addEventListener('click',()=>{bs.forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true');onPick(it,i)});root.appendChild(b);bs.push(b)});
+  return bs;
+}
+function tabKeys(root){
+  root.addEventListener('keydown',e=>{
+    if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+    const t=Array.from(root.querySelectorAll('[role=tab]')); const i=t.indexOf(document.activeElement); if(i<0)return;
+    const n=t[(i+(e.key==='ArrowRight'?1:t.length-1))%t.length]; n.focus(); n.click(); e.preventDefault();
+  });
+}
+
+/* scrollspy */
+(function(){
+  const links=$$('#nav a'); const map={}; links.forEach(a=>map[a.getAttribute('href').slice(1)]=a);
+  const secs=Object.keys(map).map(id=>document.getElementById(id)).filter(Boolean);
+  if(!('IntersectionObserver' in window))return;
+  const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.remove('on'));const a=map[e.target.id];a.classList.add('on');
+    const nav=$('#nav'); const l=a.offsetLeft-nav.clientWidth/2+a.clientWidth/2; nav.scrollTo({left:l,behavior:'auto'});}})},{rootMargin:'-45% 0px -50% 0px'});
+  secs.forEach(s=>io.observe(s));
+})();
+
+/* ===== HISTORIA ===== */
+const PH=[
+ {s:'Construir el WE-R2.4',pl:'WE-R2.4 (six axis)',ac:'Selección del modelo abierto, impresión 3D en Bambu Lab A1 mini, ensamble, circuito con ESP32 y drivers A4988 y primera interfaz con gemelo digital.',re:'Brazo armado y movido de forma virtual.',cap:'2, 3, 4 y 5',img:'f45',alt:'Circuito del brazo de seis ejes con ESP32 y drivers verdes y rojos'},
+ {s:'Reductores',pl:'WE-R2.4 (six axis)',ac:'Reductores con balines, cambio de balines de plástico a metálicos, lubricación con grasa y cambio del tren de engranes.',re:'Atascamiento resuelto, pero el motor 2 no sostiene el peso.',cap:'5, 7 y 8',img:'f59',alt:'Interior del reductor del WE-R2.4 con grasa para balines'},
+ {s:'Decisión',pl:'Decisión',ac:'Análisis de la falla y del tiempo disponible. Con FS entre 0.83 y 0.89 el hombro no sostiene el brazo extendido.',re:'Cambio a otra estructura: BCN3D Moveo.',cap:'8',img:'f56',alt:'Problemas de diseño mecánico en la unión de las articulaciones del WE-R2.4',pivot:1},
+ {s:'Cablear el Moveo',pl:'BCN3D Moveo',ac:'Cableado desde cero, pruebas de motores de uno en uno y por pares, ajuste de pasos y corriente en los drivers.',re:'Motores y drivers operativos.',cap:'9',img:'f66',alt:'Electrónica de control armada en protoboard'},
+ {s:'Software y banda',pl:'BCN3D Moveo',ac:'Programación, firmware, gemelo digital, trayectorias, visión artificial, banda impresa y registro de producción.',re:'Software y banda integrados.',cap:'6 y 10',img:'f49',alt:'Interfaz BRAZO Motion Studio con gemelo digital'},
+ {s:'Célula completa',pl:'Célula completa',ac:'Pruebas, calibración y ejecución del ciclo autónomo con otros equipos.',re:'Célula operando; evidencia fotográfica.',cap:'11, 12 y 13',img:'f74',alt:'Célula operando con otros equipos'}
+];
+(function(){
+  const root=$('#phases'),panel=$('#phpanel');
+  function show(i){const p=PH[i];
+    panel.innerHTML='<div><div class="pill '+(p.pivot?'warn':'info')+'" style="margin-bottom:12px">Fase '+(i+1)+' · '+esc(p.pl)+'</div><dl class="dl"><dt>Actividades</dt><dd>'+esc(p.ac)+'</dd><dt>Resultado</dt><dd>'+esc(p.re)+'</dd><dt>Capítulos</dt><dd>'+esc(p.cap)+'</dd></dl></div><img src="img/'+p.img+'.jpg" alt="'+esc(p.alt)+'" loading="lazy">';
+    root.querySelectorAll('.ph').forEach((b,j)=>b.setAttribute('aria-selected',j===i?'true':'false'));}
+  PH.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.className='ph'+(p.pivot?' pivot':'');b.setAttribute('role','tab');b.innerHTML='<i>'+(i+1)+'</i>'+esc(p.s);b.addEventListener('click',()=>show(i));root.appendChild(b)});
+  tabKeys(root); show(0);
+})();
+
+const MX=[
+ ['Origen y diseño','Diseño abierto WE-R2.4, impreso y adaptado','Diseño abierto BCN3D; carcasa del laboratorio, equipada por el equipo','mec'],
+ ['Grados de libertad','6 GDL (RRR + RRR)','5 GDL (RRR + RR) y gripper con servo','mec'],
+ ['Base (J1)','1 × NEMA 17','1 × NEMA 23','act'],
+ ['Hombro (J2)','1 × NEMA 17','2 × NEMA 23 en paralelo (motores 2 y 3)','act'],
+ ['Codo (J3)','1 × NEMA 17','1 × NEMA 17','act'],
+ ['Antebrazo y muñeca','Micro motores a pasos en muñeca (J4 a J6)','J4 y J5: 1 × NEMA 17 cada uno','act'],
+ ['Efector final','No implementado en la etapa inicial','Gripper paralelo con MG996R: abierto a 20°, cerrado entre 90° y 120°','mec'],
+ ['Transmisión','Planetario impreso con balines de 6 mm, luego engrane recto ≈ 3.5:1','Correas dentadas GT2 y poleas comerciales','mec'],
+ ['Material estructural','Filamento PETG, impresión FDM','Polímero impreso FDM (estructura Moveo)','mec'],
+ ['Desempeño de par','Insuficiente en J2 con engrane recto (FS < 1)','Alto margen por el doble NEMA 23 en J2','est'],
+ ['Modo de falla crítico','Atascamiento por tolerancias FDM y bajo par','Backlash en codos, corregido con tensado de correas','est'],
+ ['Estado en el proyecto','Rediseño planetario 5:1 documentado como trabajo futuro','Integrado, calibrado y operando en célula autónoma','est']
+];
+(function(){
+  const tb=$('#mx');
+  function draw(tag){tb.innerHTML=MX.filter(r=>!tag||r[3]===tag).map(r=>'<tr><td><b>'+esc(r[0])+'</b></td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>').join('')}
+  chips($('#mxchips'),[{label:'Todo'},{label:'Mecánica',t:'mec'},{label:'Actuadores',t:'act'},{label:'Resultado',t:'est'}],it=>draw(it.t));draw();
+})();
+const PV=[
+ ['Manipulador','Brazo articulado de unos 50 cm de altura','Primero el WE-R2.4; por la falla del motor 2 y el tiempo se terminó con el BCN3D Moveo','Ajustado'],
+ ['Visión artificial','Clasificar cubos de 5 y 7 cm por tamaño','Se amplió: detecta tamaño y color y valida cada pieza; marca los no válidos','Logrado'],
+ ['Cinemática y trayectorias','Cinemática directa e inversa y control de trayectorias','Implementadas en el gemelo digital y en las trayectorias enseñadas','Logrado'],
+ ['Banda transportadora','Eje externo sincronizado que se detiene en la zona de recolección','Banda impresa en 3D con motor y puente H mini controlada desde la interfaz','Logrado'],
+ ['Vehículo móvil (AGV)','Recibe el cubo y lo lleva a la zona de descarga','No se construyó; un móvil general de la instalación abastece','No construido'],
+ ['Gemelo digital','Diseño de la celda en SolidWorks','Gemelo web propio del WE-R2.4 y del Moveo, sincronizado con el control','Ajustado'],
+ ['Fabricación aditiva','Brazo, soportes de la banda y chasis del AGV en FDM','Piezas del WE-R2.4 y banda impresas; el Moveo sobre su carcasa existente','Ajustado'],
+ ['IIoT y nube','ESP32 como pasarela a un panel en la nube con conteo por tamaño','Registro local en CSV, panel de producción y envío de estado a una hoja de Google','Ajustado'],
+ ['Torreta LED','Indicador físico de operación, espera de material y paro','No implementada; el estado se muestra en la interfaz y en el panel','No construido']
+];
+(function(){
+  const tb=$('#pv'); const cls={'Logrado':'ok','Ajustado':'warn','No construido':'bad'};
+  function draw(f){tb.innerHTML=PV.filter(r=>!f||r[3]===f).map(r=>'<tr><td><b>'+esc(r[0])+'</b></td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td><span class="pill '+cls[r[3]]+'">'+r[3]+'</span></td></tr>').join('')}
+  chips($('#pvchips'),[{label:'Todos'},{label:'Logrado',f:'Logrado'},{label:'Ajustado',f:'Ajustado'},{label:'No construido',f:'No construido'}],it=>draw(it.f));draw();
+})();
+
+/* ===== PAR ===== */
+(function(){
+  const g=9.81; const ids=['pm','pd','pt','pi','pe']; const el={}; ids.forEach(i=>el[i]=$('#'+i));
+  function upd(){
+    const m=+el.pm.value,d=+el.pd.value,t=+el.pt.value,i=+el.pi.value,e=+el.pe.value;
+    $('#pmo').textContent=fmt(m)+' kg';$('#pdo').textContent=fmt(d,3)+' m';$('#pto').textContent=fmt(t)+' N·m';$('#pio').textContent=fmt(i,1)+' : 1';$('#peo').textContent=fmt(e);
+    const tr=m*g*d, td=t*i*e, fs=td/tr, im=1.5*tr/(t*e);
+    $('#r1').innerHTML=fmt(tr,3)+'<span> N·m</span>';$('#r2').innerHTML=fmt(td,3)+'<span> N·m</span>';$('#r4').innerHTML=fmt(im,1)+'<span> : 1</span>';
+    const v=$('#r3'); let c,txt; if(fs<1){c='var(--bad)';txt='No sostiene la carga'}else if(fs<1.5){c='var(--warn)';txt='Sostiene, margen justo'}else{c='var(--ok)';txt='Margen robusto'}
+    v.style.color=c; v.textContent='FS '+fmt(fs)+' · '+txt;
+    const gi=$('#gi'); gi.style.width=Math.min(fs/2,1)*100+'%'; gi.style.background=c;
+    $('#r5').textContent='La barra llega a su fin con FS = 2. Referencias: FS 1 sostiene justo la carga estática y FS 1.5 deja margen para efectos dinámicos como el par inercial y la caída de par de los motores a pasos a alta frecuencia.';
+    const x=40+d*760; $('#com').setAttribute('cx',x);$('#levr').setAttribute('x1',x);$('#levr').setAttribute('x2',x);$('#levl').setAttribute('x2',x);
+    $('#arr').setAttribute('x1',x);$('#arr').setAttribute('x2',x);$('#arh').setAttribute('d','M'+(x-6)+' 94 L'+x+' 104 L'+(x+6)+' 94Z');
+    const lt=$('#levt');lt.setAttribute('x',(40+x)/2);lt.textContent='d = '+fmt(d,3)+' m';const wt=$('#wt');wt.setAttribute('x',x);wt.textContent='m·g = '+fmt(m*g)+' N';
+  }
+  ids.forEach(i=>el[i].addEventListener('input',upd));
+  const set=(m,d,t,i,e)=>{el.pm.value=m;el.pd.value=d;el.pt.value=t;el.pi.value=i;el.pe.value=e;upd()};
+  chips($('#parpre'),[
+    {label:'Engrane recto 3.5:1 (falla)',v:[0.65,0.25,0.42,3.5,0.9]},
+    {label:'Planetario 5:1',v:[0.65,0.25,0.42,5,0.85]},
+    {label:'Meta FS 1.5 · 6.7:1',v:[0.65,0.25,0.42,6.7,0.85]}
+  ],it=>set(...it.v));
+  set(0.65,0.25,0.42,3.5,0.9);
+})();
+
+/* ===== PASOS ===== */
+(function(){
+  const AX=[['J1 Base',12,18],['J2 Hombro',10,15],['J3 Codo',18,25],['J4 Antebrazo',18,25],['J5 Muñeca',22,30]];
+  const sa=$('#sa'); AX.forEach((a,i)=>{const o=document.createElement('option');o.value=i;o.textContent=a[0]+' · máx '+a[1]+' °/s';sa.appendChild(o)}); sa.value=2;
+  function upd(){
+    const a=AX[+sa.value], spr=+$('#ss').value||1600, dth=+$('#sg').value, T=+$('#st').value;
+    $('#sgo').textContent=dth+'°';$('#sto').textContent=fmt(T,1)+' s';
+    const ppd=spr/360, vp=1.875*dth/T, f=vp*ppd, tmin=Math.max(1.875*dth/a[1],Math.sqrt(5.7735*dth/a[2]));
+    $('#s1').textContent=fmt(ppd,3);$('#s2').innerHTML=fmt(vp,1)+'<span> °/s</span>';$('#s3').innerHTML=fmt(f,0)+'<span> Hz</span>';$('#s4').innerHTML=fmt(tmin,1)+'<span> s</span>';
+    let msg; if(f>3000) msg='La frecuencia pico supera el tope de 3000 Hz del firmware ('+fmt(3000/ppd,0)+' °/s como máximo en este eje).';
+    else if(vp>a[1]) msg='Supera la velocidad máxima configurada ('+a[1]+' °/s): el movimiento necesita al menos '+fmt(tmin,1)+' s.';
+    else msg='Dentro de la velocidad máxima y del tope de frecuencia.';
+    $('#s5').textContent=msg;
+  }
+  ['sa','ss','sg','st'].forEach(i=>$('#'+i).addEventListener('input',upd));upd();
+  const ga=$('#ga'); function gu(){
+    const a=+ga.value; $('#gao').textContent=a+'°'; $('#g1').innerHTML=fmt(1000+a*1000/180,0)+'<span> µs</span>';
+    $('#g2').textContent=a<=30?'Abierta':(a>=80&&a<=100)?'Cierre nominal 7 cm':(a>=110&&a<=125)?'Cierre nominal 5 cm':'Posición intermedia';
+    const gap=a<=90?70+(90-a):Math.max(0,70-(a-90)*(20/30)); const cx=130;
+    $('#jawL').setAttribute('transform','translate('+(cx-gap/2-14)+',0)');$('#jawR').setAttribute('transform','translate('+(cx+gap/2)+',0)');
+    const c=$('#gcube'); const vis=a>=85&&a<=125; c.setAttribute('opacity',vis?1:0); const w=a<=105?70:50; c.setAttribute('width',w);c.setAttribute('x',cx-w/2);
+  } ga.addEventListener('input',gu);
+  chips($('#gpre'),[{label:'Abrir 20°',v:20},{label:'Cubo 7 cm · 90°',v:90},{label:'Cubo 5 cm · 120°',v:120}],it=>{ga.value=it.v;gu()},1);gu();
+  const bv=$('#bv'); function bu(){const v=+bv.value;$('#bvo').textContent=v+' mm/s';$('#b1').innerHTML=fmt(68*15.24,1)+'<span> mm</span>';
+    $('#b2').innerHTML=fmt(243/v,1)+'<span> s</span>';$('#b3').innerHTML=fmt(320/v,1)+'<span> s</span>';$('#b4').innerHTML=fmt(430/v,1)+'<span> s</span>';} bv.addEventListener('input',bu);bu();
+})();
+
+/* ===== SIMULADOR DEL CICLO ===== */
+(function(){
+  const cv=$('#cv'),ctx=cv.getContext('2d');
+  const X0=60,K=1.7,BY=50,BH=170,CY=BY+BH/2;
+  const mx=mm=>X0+mm*K;
+  const DEC=243,AGA=320,END=430,BELT=500,L5=58.35,L7=81.1,TOL=9;
+  const BASE={x:620,y:392},LL=190;
+  const HOME={x:560,y:338};
+  const DEP={50:{x:300,y:345,t:'Depósito 5 cm'},70:{x:910,y:345,t:'Depósito 7 cm'}};
+  const COL={ROJO:'#e5484d',AMARILLO:'#f5c542',VERDE:'#3fb97a',AZUL:'#4f8cff',NARANJA:'#ff8a1f'};
+  const VALID=['ROJO','AMARILLO','VERDE','AZUL'];
+  const FS=[['ESPERANDO_PIEZA','Banda activa; rastreo y clasificación al cruzar DECISION'],['BANDA_DETENIDA_ENVIANDO','STOP / BELT 0, cálculo de IK y trama de captura'],['BRAZO_EN_CICLO','Aproximación, cierre, traslado, apertura y retorno'],['REANUDANDO','RUN de la banda y registro del ciclo en CSV']];
+  const STG=['Alimentación de cubo','Transporte en banda','Inspección por visión','Paro de transporte','Captura de pieza','Clasificación y registro'];
+  const PH=[['Aproximación',6],['Cerrar pinza',3],['Elevar',3],['Traslado al depósito',6],['Abrir pinza',3],['Retorno a HOME',6]];
+  const fsm=$('#fsm'),stg=$('#stages'),logEl=$('#log');
+  fsm.innerHTML=FS.map(f=>'<div>'+f[0]+'<small>'+f[1]+'</small></div>').join('');
+  stg.innerHTML=STG.map(s=>'<li>'+s+'</li>').join('');
+  const fsmE=Array.from(fsm.children),stgE=Array.from(stg.children);
+  let S;
+  function reset(){S={t:0,cubes:[],id:0,state:'ESPERANDO_PIEZA',prev:null,estop:false,timer:0,phase:0,pt:0,active:null,arm:{x:HOME.x,y:HOME.y,g:20},beltOff:0,auto:false,autoT:0,got:0,rej:0,last:null,stageFlash:0,cycT:0,dir:{x:0,y:-1}};}
+  reset();
+  function log(msg,c){const d=document.createElement('div');d.innerHTML='<b>['+S.t.toFixed(1).padStart(6,'0')+']</b> '+(c?'<span class="'+c+'">'+msg+'</span>':msg);logEl.appendChild(d);while(logEl.children.length>90)logEl.removeChild(logEl.firstChild);logEl.scrollTop=logEl.scrollHeight}
+  function space(){return !S.cubes.some(c=>c.x<c.side/2+c.side/2+25)}
+  function put(side,col){
+    if(!space()){log('Entrada ocupada: espera a que el cubo anterior avance','r');return false}
+    const c={id:++S.id,x:side/2+6,side:side,col:col,decided:false,valid:false,cls:0,m:0,done:false};S.cubes.push(c);S.stageFlash=0.8;
+    log('Cubo #'+c.id+' colocado en la banda ('+col.toLowerCase()+', '+side/10+' cm)');return true;
+  }
+  function measure(c){const m=L5+(c.side-50)*(L7-L5)/20+(Math.random()-.5)*1.6;c.m=m;
+    const near5=Math.abs(m-L5)<=TOL,near7=Math.abs(m-L7)<=TOL;const colOk=VALID.indexOf(c.col)>=0;
+    c.valid=colOk&&(near5||near7);c.cls=near5?5:(near7?7:0);c.decided=true;
+    if(c.valid)log('Visión: '+c.col+' '+c.cls+' cm, lado '+m.toFixed(1)+' mm → <span class="g">válido</span>');
+    else{S.rej++;log('Visión: '+c.col+', lado '+m.toFixed(1)+' mm → rechazado ('+(!colOk?'color':'tamaño')+'); el brazo no interviene','r')}}
+  const ease=t=>t*t*(3-2*t);
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  function stageNow(){
+    if(S.state==='BRAZO_EN_CICLO')return S.phase<3?4:5;
+    if(S.state==='REANUDANDO')return 5;
+    if(S.state==='BANDA_DETENIDA_ENVIANDO')return 3;
+    if(S.stageFlash>0)return 0;
+    const c=S.cubes.find(c=>!c.done); if(!c)return -1;
+    return c.decided?2:1;
+  }
+  function armTarget(){
+    const c=S.active; const cube={x:mx(AGA),y:CY}; const dp=DEP[c.cls*10];
+    const p=S.phase,u=ease(Math.min(1,S.pt/PH[p][1]));
+    let a,b;
+    if(p===0){a=HOME;b=cube}else if(p===1||p===2){a=b=cube}else if(p===3){a=cube;b=dp}else if(p===4){a=b=dp}else{a=dp;b=HOME}
+    const target=c.cls===7?90:120;
+    const g=p===1?lerp(20,target,u):(p===2||p===3)?target:p===4?lerp(target,20,u):20;
+    return {x:lerp(a.x,b.x,u),y:lerp(a.y,b.y,u),g:g};
+  }
+  function step(dtr){
+    const mult=+$('#cx').value; let dt=dtr*mult;
+    if(S.estop)return;
+    S.t+=dt; if(S.stageFlash>0)S.stageFlash-=dt;
+    const v=+$('#cv2').value; const run=(S.state==='ESPERANDO_PIEZA'||S.state==='REANUDANDO');
+    if(run){S.beltOff=(S.beltOff+v*dt)%15.24;
+      S.cubes.forEach(c=>{ if(c.done)return; c.x+=v*dt;
+        if(c.valid&&c.decided&&c.x>=AGA&&!c.picked&&S.state==='ESPERANDO_PIEZA'){}});
+    }
+    S.cubes.forEach(c=>{
+      if(!c.decided&&c.x>=DEC)measure(c);
+      if(c.valid&&!c.picked&&c.x>=AGA&&S.state==='ESPERANDO_PIEZA'){c.x=AGA;c.picked=true;S.active=c;S.state='BANDA_DETENIDA_ENVIANDO';S.timer=0.5;S.cycT=0;log('<b>STOP</b> / BELT 0 · cubo #'+c.id+' en AGARRE');log('IK hacia el depósito de '+c.cls+' cm · trama de captura, ACK');}
+    });
+    S.cubes=S.cubes.filter(c=>!(c.x-c.side/2>=BELT)&&!c.done);
+    if(S.state==='BANDA_DETENIDA_ENVIANDO'){S.cycT+=dt;S.timer-=dt;if(S.timer<=0){S.state='BRAZO_EN_CICLO';S.phase=0;S.pt=0;log('<b>PICK</b> · aproximación al cubo')}}
+    else if(S.state==='BRAZO_EN_CICLO'){S.cycT+=dt;S.pt+=dt;
+      while(S.state==='BRAZO_EN_CICLO'&&S.pt>=PH[S.phase][1]){S.pt-=PH[S.phase][1];
+        const p=S.phase;
+        if(p===1)log('<b>GRIP</b> cierre a '+(S.active.cls===7?90:120)+'° ('+Math.round(1000+(S.active.cls===7?90:120)*1000/180)+' µs)');
+        if(p===3)log('Traslado completo al depósito de '+S.active.cls+' cm');
+        if(p===4){S.active.done=true;S.got++;log('<b>GRIP</b> apertura a 20° · pieza depositada','g')}
+        S.phase++;
+        if(S.phase>=PH.length){S.state='REANUDANDO';S.timer=0.6;S.pt=0;log('<b>HOME</b> alcanzado');log('<b>RUN</b> · banda en marcha · registro en CSV');break}
+      }
+    }
+    else if(S.state==='REANUDANDO'){S.cycT+=dt;S.timer-=dt;if(S.timer<=0){S.state='ESPERANDO_PIEZA';S.last=S.cycT;S.active=null;S.arm={x:HOME.x,y:HOME.y,g:20}}}
+    if(S.state==='BRAZO_EN_CICLO'&&S.active){const a=armTarget();S.arm=a}
+    if(S.auto){S.autoT-=dt;if(S.autoT<=0){S.autoT=10+Math.random()*6;rnd()}}
+    S.cubes=S.cubes.filter(c=>!c.done);
+  }
+  function rnd(){const r=Math.random();const side=r<.3?50:r<.75?70:60;const cols=['ROJO','AMARILLO','VERDE','AZUL','NARANJA'];const cc=Math.random()<.12?'NARANJA':cols[Math.floor(Math.random()*4)];put(side,cc)}
+  function elbow(B,T){const dx=T.x-B.x,dy=T.y-B.y;let d=Math.hypot(dx,dy);const mxr=2*LL-2;if(d>mxr){T={x:B.x+dx*mxr/d,y:B.y+dy*mxr/d};d=mxr}
+    const a=d/2,h=Math.sqrt(Math.max(0,LL*LL-a*a));const nx=-dy/d,ny=dx/d;let s=nx>=0?1:-1;
+    return {e:{x:B.x+dx/2+nx*h*s,y:B.y+dy/2+ny*h*s},t:T}}
+  function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+  function cubeDraw(x,y,side,col,lift){const s=side*K; if(lift){ctx.fillStyle='rgba(0,0,0,.35)';rr(x-s/2+8,y-s/2+10,s,s,6);ctx.fill()}
+    ctx.fillStyle=COL[col];rr(x-s/2,y-s/2,s,s,6);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;rr(x-s/2+5,y-s/2+5,s-10,s-10,4);ctx.stroke();
+    ctx.fillStyle='rgba(0,0,0,.55)';ctx.font='600 13px JetBrains Mono,monospace';ctx.textAlign='center';ctx.fillText(side/10+' cm',x,y+4)}
+  function draw(){
+    ctx.clearRect(0,0,1000,420);
+    // cámara
+    ctx.fillStyle='#1b2433';rr(mx(250)-34,8,68,26,6);ctx.fill();ctx.fillStyle='#93a1b5';ctx.font='500 11px JetBrains Mono,monospace';ctx.textAlign='center';ctx.fillText('CÁMARA',mx(250),25);
+    ctx.strokeStyle='rgba(147,161,181,.22)';ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(mx(250),34);ctx.lineTo(mx(0),BY);ctx.moveTo(mx(250),34);ctx.lineTo(mx(500),BY);ctx.stroke();ctx.setLineDash([]);
+    // banda
+    ctx.fillStyle='#c76a93';rr(mx(0),BY,BELT*K,BH,10);ctx.fill();
+    ctx.save();rr(mx(0),BY,BELT*K,BH,10);ctx.clip();ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=2;
+    for(let m=-15.24+S.beltOff;m<BELT+16;m+=15.24){ctx.beginPath();ctx.moveTo(mx(m),BY);ctx.lineTo(mx(m),BY+BH);ctx.stroke()}ctx.restore();
+    // zona de agarre
+    ctx.fillStyle='rgba(63,185,122,.22)';ctx.fillRect(mx(AGA),BY,(END-AGA)*K,BH);
+    [[DEC,'#5aa9ff','DECISION'],[AGA,'#ff8a1f','AGARRE'],[END,'#e9eef5','FIN ZONA']].forEach(l=>{ctx.strokeStyle=l[1];ctx.lineWidth=2.5;ctx.setLineDash(l[0]===END?[5,5]:[]);ctx.beginPath();ctx.moveTo(mx(l[0]),BY-6);ctx.lineTo(mx(l[0]),BY+BH+6);ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle=l[1];ctx.font='600 12px JetBrains Mono,monospace';ctx.textAlign='center';ctx.fillText(l[2]+' '+l[0],mx(l[0]),BY+BH+22)});
+    ctx.fillStyle='#6b7a90';ctx.font='500 10px JetBrains Mono,monospace';for(let m=0;m<=500;m+=100){ctx.fillText(m+' mm',mx(m),BY-12)}
+    // depósitos
+    Object.keys(DEP).forEach(k=>{const d=DEP[k];ctx.strokeStyle='#334157';ctx.setLineDash([6,5]);ctx.lineWidth=2;rr(d.x-60,d.y-38,120,76,8);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#6b7a90';ctx.font='500 11px JetBrains Mono,monospace';ctx.textAlign='center';ctx.fillText(d.t,d.x,d.y-46)});
+    // cubos en banda
+    S.cubes.forEach(c=>{if(c.picked&&S.state==='BRAZO_EN_CICLO'&&S.phase>=2)return;cubeDraw(mx(c.x),CY,c.side,c.col,false);
+      if(c.decided){ctx.font='700 12px JetBrains Mono,monospace';ctx.textAlign='center';ctx.fillStyle=c.valid?'#3fb97a':'#ef5b5b';ctx.fillText(c.valid?'VÁLIDO':'RECHAZADO',mx(c.x),CY-c.side*K/2-8)}});
+    // depositados (pila)
+    // brazo
+    const B=BASE; let tip={x:S.arm.x,y:S.arm.y}; const el=elbow(B,tip);tip=el.t;
+    ctx.lineCap='round';ctx.strokeStyle='#ff8a1f';ctx.lineWidth=22;ctx.beginPath();ctx.moveTo(B.x,B.y);ctx.lineTo(el.e.x,el.e.y);ctx.stroke();
+    ctx.strokeStyle='#ffb067';ctx.lineWidth=16;ctx.beginPath();ctx.moveTo(el.e.x,el.e.y);ctx.lineTo(tip.x,tip.y);ctx.stroke();
+    ctx.fillStyle='#10161f';[B,el.e].forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,13,0,7);ctx.fill()});ctx.fillStyle='#ff8a1f';ctx.beginPath();ctx.arc(B.x,B.y,5,0,7);ctx.fill();
+    // pinza
+    const ang=Math.atan2(tip.y-el.e.y,tip.x-el.e.x);const g=S.arm.g;const gap=(g<=90?70+(90-g):Math.max(0,70-(g-90)*(20/30)))*K;
+    ctx.save();ctx.translate(tip.x,tip.y);ctx.rotate(ang);ctx.fillStyle='#10161f';ctx.strokeStyle='#ff8a1f';ctx.lineWidth=3;
+    [-1,1].forEach(s=>{ctx.beginPath();ctx.rect(2,s*gap/2-(s>0?0:8),22,8);ctx.fill();ctx.stroke()});ctx.restore();
+    const act=S.active; if(act&&S.state==='BRAZO_EN_CICLO'&&S.phase>=2&&S.phase<=4){cubeDraw(tip.x,tip.y,act.side,act.col,S.phase<4)}
+    if(act&&S.state==='BRAZO_EN_CICLO'&&S.phase===1){}
+    ctx.fillStyle='#93a1b5';ctx.font='500 11px JetBrains Mono,monospace';ctx.textAlign='center';ctx.fillText('MOVEO',B.x,B.y+22);
+    ctx.textAlign='left';ctx.fillStyle=S.estop?'#ef5b5b':'#e9eef5';ctx.font='700 15px JetBrains Mono,monospace';ctx.fillText(S.estop?'PARO DE EMERGENCIA':S.state,16,408);
+    ctx.fillStyle='#6b7a90';ctx.font='500 12px JetBrains Mono,monospace';ctx.textAlign='right';ctx.fillText('t sim = '+S.t.toFixed(1)+' s · pinza '+Math.round(S.arm.g)+'°',984,408);
+  }
+  function ui(){
+    fsmE.forEach((e,i)=>e.classList.toggle('on',!S.estop&&FS[i][0]===S.state));
+    const sn=stageNow();stgE.forEach((e,i)=>e.classList.toggle('on',i===sn));
+    $('#n1').textContent=S.got;$('#n2').textContent=S.rej;$('#n3').textContent=S.last==null?'–':S.last.toFixed(1);
+  }
+  let last=performance.now();
+  function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;step(dt);draw();ui();requestAnimationFrame(loop)}
+  $('#bput').addEventListener('click',()=>put(+$('#cs').value,$('#cc').value));
+  $('#brnd').addEventListener('click',rnd);
+  $('#bauto').addEventListener('click',e=>{S.auto=!S.auto;S.autoT=0;e.currentTarget.setAttribute('aria-pressed',S.auto);e.currentTarget.textContent=S.auto?'Detener alimentación':'Alimentación automática'});
+  $('#bstop').addEventListener('click',e=>{S.estop=!S.estop;const b=e.currentTarget;
+    if(S.estop){b.textContent='REARMAR';b.className='btn pri';log('<b>ESTOP</b> · corte prioritario de banda y brazo','r')}else{b.textContent='PARADA';b.className='btn stop';log('<b>RESET</b> · referencia restablecida, el ciclo continúa')}});
+  window.__sim={step:step,draw:draw,put:put,S:()=>S};
+  log('Listo. Coloca un cubo para empezar.');
+  put(70,'AZUL');
+  requestAnimationFrame(loop);
+})();
+
+/* ===== VISIÓN ===== */
+(function(){
+  const P=[
+   ['Rectificación homográfica','El operador marca las cuatro esquinas (TL, TR, BR, BL) y una matriz H de 3×3 lleva cada píxel al plano de la banda, en milímetros. El área calibrada es de 500 × 100 mm a 0.5 mm por píxel.','f47','Interfaz de visión con la banda, la cámara en vivo y los rangos de color'],
+   ['Fondo aprendido','FondoAprendido se entrena con la banda vacía. Solo lo que difiere del fondo pasa a los siguientes pasos; el fondo se define con un valor máximo de V = 45.','f47','Interfaz de visión con la banda, la cámara en vivo y los rangos de color'],
+   ['Color en HSV','Se pasa a HSV para separar la crominancia de la luminancia y que los cambios de luz afecten menos. En OpenCV H va de 0 a 179 y S y V de 0 a 255.','f47','Interfaz de visión con la banda, la cámara en vivo y los rangos de color'],
+   ['Umbral por color','Rojo combina los dos extremos del matiz (0 a 12 y 176 a 179); Amarillo 14 a 30; Verde 42 a 58; Azul 83 a 99. La saturación mínima es 40 y el valor mínimo cambia por color.','f47','Interfaz de visión con la banda, la cámara en vivo y los rangos de color'],
+   ['Morfología','Un núcleo de 5 píxeles con una apertura y dos cierres quita el ruido y rellena huecos del contorno de cada cubo.','f47','Interfaz de visión con la banda, la cámara en vivo y los rangos de color'],
+   ['Tamaño y zonas','El lado aparente del contorno se compara con L5 = 58.35 mm y L7 = 81.1 mm, con ±9 mm. La clase se consolida por votación al cruzar DECISION (243 mm) y el cubo se detiene en AGARRE (320 mm).','f71','Zonas DECISION, AGARRE y fin de zona en la interfaz de visión']
+  ];
+  const root=$('#pipe'),pan=$('#pipep');
+  function show(i){const p=P[i];pan.innerHTML='<div><div class="pill info" style="margin-bottom:12px">Paso '+(i+1)+' de 6</div><h3>'+p[0]+'</h3><p style="margin:0">'+p[1]+'</p></div><img src="img/'+p[2]+'.jpg" alt="'+esc(p[3])+'" loading="lazy">';
+    root.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-selected',j===i?'true':'false'))}
+  P.forEach((p,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.innerHTML='<b>PASO '+(i+1)+'</b>'+p[0];b.addEventListener('click',()=>show(i));root.appendChild(b)});
+  tabKeys(root);show(0);
+
+  const R={ROJO:{r:[[0,12],[176,179]],s:40,v:184,c:'#e5484d'},AMARILLO:{r:[[14,30]],s:40,v:99,c:'#f5c542'},VERDE:{r:[[42,58]],s:40,v:163,c:'#3fb97a'},AZUL:{r:[[83,99]],s:40,v:200,c:'#4f8cff'}};
+  function hsv2rgb(h,s,v){h=h*2;s/=255;v/=255;const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;let r,g,b;
+    if(h<60)[r,g,b]=[c,x,0];else if(h<120)[r,g,b]=[x,c,0];else if(h<180)[r,g,b]=[0,c,x];else if(h<240)[r,g,b]=[0,x,c];else if(h<300)[r,g,b]=[x,0,c];else[r,g,b]=[c,0,x];
+    return [(r+m)*255,(g+m)*255,(b+m)*255].map(Math.round)}
+  function cls(h,s,v){ if(v<=45)return ['FONDO','V ≤ 45: se descarta como fondo.'];
+    const why=[];
+    for(const k in R){const q=R[k];const inH=q.r.some(r=>h>=r[0]&&h<=r[1]);
+      if(inH&&s>=q.s&&v>=q.v)return [k,'H en '+q.r.map(r=>r[0]+' a '+r[1]).join(' y ')+', S ≥ '+q.s+' y V ≥ '+q.v+'.'];
+      if(inH)why.push(k+': '+(s<q.s?'S menor a '+q.s:'V menor a '+q.v));}
+    return ['SIN CLASE',why.length?'El matiz coincide, pero '+why.join('; ')+'.':'El matiz no cae en ningún rango válido.']}
+  const hh=$('#hh'),hs=$('#hs'),hv=$('#hv');
+  function hu(){const h=+hh.value,s=+hs.value,v=+hv.value;$('#hho').textContent=h;$('#hso').textContent=s;$('#hvo').textContent=v;
+    const rgb=hsv2rgb(h,s,v);const sw=$('#hsw');sw.style.background='rgb('+rgb.join(',')+')';const c=cls(h,s,v);sw.textContent=c[0];
+    sw.style.color=(rgb[0]*.299+rgb[1]*.587+rgb[2]*.114)>150?'#10161f':'#fff';sw.style.textShadow='none';$('#hnote').textContent=c[1]}
+  [hh,hs,hv].forEach(e=>e.addEventListener('input',hu));
+  chips($('#hpre'),[{label:'Rojo',v:[3,200,220]},{label:'Amarillo',v:[22,190,210]},{label:'Verde',v:[50,180,200]},{label:'Azul',v:[91,180,225]},{label:'Azul tenue',v:[91,180,150]},{label:'Sombra',v:[100,200,30]}],it=>{hh.value=it.v[0];hs.value=it.v[1];hv.value=it.v[2];hu()},3);
+  hh.value=91;hs.value=180;hv.value=225;hu();
+
+  const zl=$('#zl'),zb=$('#zband'); const pos=v=>(v-30)/70*100;
+  zb.innerHTML='<i style="left:'+pos(L5()-TOLv())+'%;width:'+(2*TOLv()/70*100)+'%;background:rgba(90,169,255,.35)"></i><i style="left:'+pos(L7()-TOLv())+'%;width:'+(2*TOLv()/70*100)+'%;background:rgba(63,185,122,.35)"></i><div class="mk" id="zmk"></div><span style="left:'+pos(L5())+'%">L5 58.35</span><span style="left:'+pos(L7())+'%">L7 81.1</span>';
+  function L5(){return 58.35} function L7(){return 81.1} function TOLv(){return 9}
+  function zu(){const v=+zl.value;$('#zlo').textContent=fmt(v,1)+' mm';$('#zmk').style.left=pos(v)+'%';
+    const r=$('#zr'); if(Math.abs(v-L5())<=9){r.textContent='Cubo de 5 cm · válido';r.style.color='var(--info)'}else if(Math.abs(v-L7())<=9){r.textContent='Cubo de 7 cm · válido';r.style.color='var(--ok)'}else{r.textContent='Rechazado por tamaño';r.style.color='var(--bad)'}}
+  zl.addEventListener('input',zu);zu();
+})();
+
+/* ===== TRAYECTORIAS ===== */
+(function(){
+  const LIM=[[-160,160],[-75,90],[-150,150],[-90,90],[-170,170]];
+  const T={
+   'Punto Cero':{tot:'4 puntos · 13.2 s mín.',p:[['Punto 1',15,37,0,0,-40,20,''],['Punto 2',15,0,0,0,-40,20,''],['Punto 3',0,0,0,0,-40,20,''],['Punto 4',0,0,0,0,0,20,'']]},
+   'CUBO C1':{tot:'7 puntos · 23.1 s mín.',p:[['Muñeca arriba',-93,46,0,0,-40,20,''],['Codo abajo',-93,46,77,0,-40,120,''],['Base giro banda 2',80,0,77,0,-40,120,''],['Muñeca abajo',80,0,77,0,-35,120,''],['Codo abajo',80,0,105,0,-35,120,''],['Abrir gripper',80,27,105,0,-35,20,''],['Final',0,0,77,0,-40,20,'']]},
+   'Secuencia completa':{tot:'12 puntos · 39.6 s mín.',p:[['Muñeca arriba',15,37,0,0,-40,20,'Aproximación al cubo grande'],['Cerrar gripper',15,36,110,0,-40,90,'Sujeción del cubo de 7 cm'],['Hombros arriba',15,20,110,0,-40,90,'Elevación'],['Base giro banda 1',45,20,110,0,-40,90,'Traslado a la banda de otro equipo'],['Abrir gripper',45,36,110,0,-40,20,'Depósito del cubo grande'],['Codo arriba',45,36,80,0,-40,20,'Retirada'],['Punto 11',-93,10,70,0,-40,20,'Aproximación a la estación fija'],['Punto 12',-93,46,77,0,-40,120,'Sujeción del cubo de 5 cm'],['Antes de banda',-93,10,77,0,-40,120,'Elevación'],['Banda',80,0,50,0,-40,120,'Traslado a otra banda de otro equipo'],['Punto 12',80,27,105,0,-35,20,'Depósito del cubo pequeño'],['Final',0,0,105,0,-35,20,'Retorno a la posición final']]}
+  };
+  const names=Object.keys(T);let cur=names[2],idx=0,timer=null;
+  const tb=$('#tb'),jt=$('#joints');
+  jt.innerHTML=['J1','J2','J3','J4','J5'].map((n,i)=>'<div class="joint"><span>'+n+'</span><div class="jbar"><u style="left:'+((0-LIM[i][0])/(LIM[i][1]-LIM[i][0])*100)+'%"></u><i id="jm'+i+'"></i></div><span id="jv'+i+'" style="text-align:right"></span></div>').join('')+'<div class="joint"><span>GRIP</span><div class="jbar"><i id="jg"></i></div><span id="jgv" style="text-align:right"></span></div>';
+  function drawT(){const d=T[cur];tb.innerHTML=d.p.map((r,i)=>'<tr data-i="'+i+'"><td class="n">'+String(i+1).padStart(2,'0')+'</td><td>'+esc(r[0])+'</td>'+[1,2,3,4,5].map(k=>'<td class="n">'+fmt(r[k],1)+'°</td>').join('')+'<td class="n">'+r[6]+'°</td><td class="small">'+esc(r[7]||'—')+'</td></tr>').join('');
+    $('#tsum').textContent=cur+': '+d.tot+'. Cada movimiento dura 3.0 s.';
+    tb.querySelectorAll('tr').forEach(tr=>tr.addEventListener('click',()=>{idx=+tr.dataset.i;show()}));}
+  function show(){const d=T[cur],r=d.p[idx];
+    tb.querySelectorAll('tr').forEach((tr,i)=>tr.classList.toggle('cur',i===idx));
+    for(let i=0;i<5;i++){const v=r[i+1];$('#jm'+i).style.left='calc('+((v-LIM[i][0])/(LIM[i][1]-LIM[i][0])*100)+'% - 2px)';$('#jv'+i).textContent=fmt(v,1)+'°'}
+    $('#jg').style.left='calc('+((r[6]-20)/100*100)+'% - 2px)';$('#jgv').textContent=r[6]+'°';
+    $('#tp').textContent=(idx+1)+' / '+d.p.length;$('#tg').textContent=r[6]<=30?'Abierta (20°)':r[6]===90?'Cerrada sobre 7 cm (90°)':r[6]===120?'Cerrada sobre 5 cm (120°)':r[6]+'°';
+    $('#tinfo').textContent=r[0];}
+  function stop(){if(timer){clearInterval(timer);timer=null;$('#tplay').textContent='Reproducir'}}
+  $('#tplay').addEventListener('click',()=>{if(timer){stop();return}$('#tplay').textContent='Pausar';timer=setInterval(()=>{idx=(idx+1)%T[cur].p.length;show()},1200)});
+  $('#tprev').addEventListener('click',()=>{stop();idx=(idx+T[cur].p.length-1)%T[cur].p.length;show()});
+  $('#tnext').addEventListener('click',()=>{stop();idx=(idx+1)%T[cur].p.length;show()});
+  const root=$('#tchips');root.innerHTML='';
+  names.forEach(n=>{const b=document.createElement('button');b.type='button';b.className='chip';b.setAttribute('role','tab');b.setAttribute('aria-selected',n===cur?'true':'false');b.textContent=n+' · '+T[n].tot.split(' · ')[0];
+    b.addEventListener('click',()=>{stop();cur=n;idx=0;root.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-selected',x===b?'true':'false'));drawT();show()});root.appendChild(b)});
+  tabKeys(root);drawT();show();
+})();
+
+/* ===== CONEXIONES ===== */
+(function(){
+  const G=[['J1 Base (driver 1)','GPIO13','GPIO14','GPIO23'],['J2 Hombro (drivers 2 y 3)','GPIO16','GPIO17','GPIO23 y GPIO4'],['J3 Codo (driver 4)','GPIO21','GPIO22','GPIO2'],['J4 Antebrazo (driver 5)','GPIO25','GPIO26','GPIO2'],['J5 Muñeca (driver 6)','GPIO27','GPIO32','GPIO4'],['Pinza MG996R','GPIO33 · PWM','—','—'],['Banda TC1508A, avance','GPIO18 (IN1) · PWM','—','sin enable'],['Banda TC1508A, retroceso','GPIO19 (IN2) · PWM','—','sin enable'],['Paro de emergencia NC','GPIO34 + 10 kΩ a 3.3 V','—','—']];
+  const tb=$('#gt');function draw(q){q=(q||'').toLowerCase();tb.innerHTML=G.filter(r=>r.join(' ').toLowerCase().includes(q)).map(r=>'<tr><td><b>'+esc(r[0])+'</b></td><td class="n">'+esc(r[1])+'</td><td class="n">'+esc(r[2])+'</td><td class="n">'+esc(r[3])+'</td></tr>').join('')||'<tr><td colspan="4" class="small">Sin coincidencias.</td></tr>'}
+  $('#gq').addEventListener('input',e=>draw(e.target.value));draw();
+  const C=['Estructura apoyada, área despejada y supervisión del docente.','Señales compartidas de J2 verificadas y sin conexiones antiguas en GPIO18 y GPIO19 desde el driver 3.','Sentido mecánico coherente de los dos motores del hombro.','Polaridad de habilitación comprobada en los controladores instalados.','Alimentación independiente del servomotor y de la banda, con referencia de tierra común.','Pulsador de paro probado antes del primer movimiento.'];
+  const box=$('#chk');box.innerHTML=C.map((t,i)=>'<label class="check"><input type="checkbox" id="ck'+i+'"><span>'+esc(t)+'</span></label>').join('');
+  function cu(){const n=C.filter((_,i)=>$('#ck'+i).checked).length;$('#chkb').style.width=n/C.length*100+'%';const r=$('#chkr');r.textContent=n===C.length?'Lista completa: puedes energizar':n+' de '+C.length;r.className='pill'+(n===C.length?' ok':'')}
+  box.addEventListener('change',cu);cu();
+})();
+
+/* ===== RESULTADOS ===== */
+(function(){
+  const T=[['Piezas recogidas','12','','11 de 7 cm y 1 de 5 cm'],['Rechazados','38','','color o tamaño no válidos'],['No recogidos','0','','ninguna pieza válida se omitió'],['Detenidos o con error','3','','ciclos que no terminaron'],['Ciclo promedio','111.5','s','mínimo 81 s, máximo 115.5 s'],['Piezas por hora','17.8','','sobre el tiempo en automático'],['Utilización','64','%','tiempo procesando entre tiempo en automático'],['Disponibilidad','85.2','%','automático entre automático más fallas'],['Calidad del panel','24','%','recogidos entre recogidos más rechazados'],['Tiempo en automático','40.5','min','con 7 min de fallas']];
+  $('#tiles').innerHTML=T.map(t=>'<div class="tile"><small>'+t[0]+'</small><b>'+t[1]+'<span>'+t[2]+'</span></b><p>'+t[3]+'</p></div>').join('');
+  function bars(id,rows,max){$(id).innerHTML=rows.map(r=>'<div class="bar"><span>'+r[0]+'</span><div class="t"><i style="width:'+(r[1]/max*100)+'%;background:'+r[2]+'"></i></div><b>'+r[1]+'</b></div>').join('')}
+  bars('#b-res',[['Rechazados',38,'var(--info)'],['Recogidos',12,'var(--ok)'],['Sin terminar',3,'var(--warn)'],['Válidos sin recoger',0,'var(--ok)']],38);
+  bars('#b-col',[['<span class="dot" style="background:var(--c-blu)"></span>Azul',5,'var(--c-blu)'],['<span class="dot" style="background:var(--c-grn)"></span>Verde',4,'var(--c-grn)'],['<span class="dot" style="background:var(--c-yel)"></span>Amarillo',2,'var(--c-yel)'],['<span class="dot" style="background:var(--c-red)"></span>Rojo',1,'var(--c-red)']],5);
+  const x=s=>20+s/120*400;const NS='http://www.w3.org/2000/svg';
+  $('#cr').setAttribute('x',x(81));$('#cr').setAttribute('width',x(115.5)-x(81));$('#cm').setAttribute('cx',x(111.5));
+  $('#cl1').setAttribute('x',x(81));$('#cl2').setAttribute('x',x(111.5)-22);$('#cl2').setAttribute('y',36);
+  const mx=document.createElementNS(NS,'text');mx.setAttribute('x',425);mx.setAttribute('y',12);mx.setAttribute('text-anchor','end');mx.setAttribute('fill','var(--ink)');mx.setAttribute('font-size','12');mx.setAttribute('font-family','JetBrains Mono,monospace');mx.textContent='máx 115.5';$('#cr').parentNode.appendChild(mx);
+  const od=$('#od'),or=$('#or'),oc=$('#oc');function ou(){const d=+od.value,r=+or.value,c=+oc.value;$('#odo').textContent=fmt(d,1)+' %';$('#oro').textContent=fmt(r,1)+' %';$('#oco').textContent=fmt(c,1)+' %';$('#oee').textContent=fmt(d*r*c/10000,1)+' %'}[od,or,oc].forEach(e=>e.addEventListener('input',ou));ou();
+  const EV=[['09:26:05','Azul','—','100 %','—','—','Rechazado'],['09:19:49','Verde','—','100 %','—','—','Rechazado'],['09:19:17','Verde','—','—','—','—','Rechazado'],['09:18:12','Verde','—','100 %','—','—','Rechazado'],['09:09:27','Rojo','—','—','—','—','Rechazado'],['09:08:25','Amarillo','7 cm','92 %','4.89 s','54.25 s','Error (parada)'],['09:08:23','Rojo','—','100 %','—','—','Rechazado']];
+  const tb=$('#ev');function draw(f){tb.innerHTML=EV.filter(r=>!f||r[6].indexOf(f)===0).map(r=>'<tr><td class="mono">'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td class="n">'+r[3]+'</td><td class="n">'+r[4]+'</td><td class="n">'+r[5]+'</td><td><span class="pill '+(r[6]==='Rechazado'?'info':'warn')+'">'+r[6]+'</span></td></tr>').join('')}
+  chips($('#evchips'),[{label:'Todos'},{label:'Rechazados',f:'Rechazado'},{label:'Error',f:'Error'}],it=>draw(it.f));draw();
+})();
+
+/* ===== FALLAS ===== */
+(function(){
+  const F=[
+   ['F1','WE-R2.4','Atascamiento de reductores planetarios','Tolerancias FDM en PETG: costura Z en pistas, sobreextrusión y contracción térmica','Bloqueo mecánico e interferencia entre balines de 6 mm y pistas; fricción severa y pérdida de pasos','Cambio temporal a engrane recto; rediseño 5:1 con rodamientos comerciales','f56'],
+   ['F2','WE-R2.4','Insuficiencia de par en el hombro','Relación reducida a ≈ 3.5:1 con engrane recto y NEMA 17 incapaces de sostener el momento gravitacional','FS ≈ 0.83 a 0.89 (< 1.0) y caída del brazo extendido','Pivote al BCN3D Moveo; cálculo 5:1 documentado','f59'],
+   ['F3','Moveo','Estructura inicial sin electrónica','Se recibió solo la carcasa: sin cableado, electrónica ni programación','Brazo sin posibilidad de energizarse ni de moverse','Cableado desde cero, identificación de fases A y B y pruebas unitarias por articulación','f62'],
+   ['F4','Visión','Falsos positivos y error de escala','Iluminación variable, textura de la banda y perspectiva no ortogonal','Detecciones espurias y tamaño aparente que cambia con la posición','Homografía en mm, FondoAprendido y calibración L5 y L7','f47'],
+   ['F5','Moveo','Juego muerto (backlash) en los codos','Tensión insuficiente en las correas dentadas GT2','Histéresis al invertir el giro y desviación lateral del gripper respecto al cubo','Tensado de correas y verificación de repetibilidad','f76'],
+   ['F6','Visión','La visión suponía avance de izquierda a derecha','—','Rechazo de cubos que entraban por la derecha','Selector de sentido de seguimiento',''],
+   ['F7','Visión','Imagen de cámara incompatible con la calibración','—','Operación automática bloqueada','Recalibrar al cambiar la resolución',''],
+   ['F8','Visión','Muestras de color no aplicadas en el asistente','—','Se usaban los límites anteriores','Recarga de prototipos tras cada muestra',''],
+   ['F9','Software','Pinza con acción invertida','—','Abría al ordenar el cierre','Opción de inversión del servomotor',''],
+   ['F10','Software','Error de compilación del firmware (WinError 5)','—','Carga no completada en ese intento','Revisar permisos y documentar la carga correcta','']
+  ];
+  const tb=$('#ft');let sys='',q='';
+  function draw(){const rows=F.filter(r=>(!sys||r[1]===sys)&&(!q||r.join(' ').toLowerCase().includes(q)));
+    tb.innerHTML=rows.map(r=>'<tr><td><b class="mono">'+r[0]+'</b></td><td><span class="pill">'+r[1]+'</span></td><td><b>'+esc(r[2])+'</b></td><td>'+esc(r[3])+'</td><td>'+esc(r[4])+'</td><td>'+esc(r[5])+'</td><td>'+(r[6]?'<img class="thumb" src="img/'+r[6]+'.jpg" alt="Evidencia de '+r[0]+'" data-full="img/'+r[6]+'.jpg" data-cap="Evidencia de '+r[0]+': '+esc(r[2])+'" loading="lazy">':'')+'</td></tr>').join('')||'<tr><td colspan="7" class="small">Sin coincidencias.</td></tr>';
+    $('#fcount').textContent=rows.length+' de '+F.length;}
+  chips($('#fchips'),[{label:'Todas'},{label:'WE-R2.4',s:'WE-R2.4'},{label:'Moveo',s:'Moveo'},{label:'Visión',s:'Visión'},{label:'Software',s:'Software'}],it=>{sys=it.s||'';draw()});
+  $('#fq').addEventListener('input',e=>{q=e.target.value.toLowerCase();draw()});draw();
+  const FB=[['Los motores 2 y 3 accionan la misma articulación','Cinco articulaciones con STEP/DIR compartido en J2: pulsos sincronizados'],['El eje del motor de banda es en forma de D','Rediseño de los dos apoyos motrices'],['Se requerían baleros 627ZZ','Actualización de seis piezas'],['La banda solo avanzaba en un sentido','TC1508A con PWM: dos sentidos y velocidad ajustable'],['Ajustar la visión exigía editar archivos','Editor de visión con respaldo'],['Corregir un punto implicaba repetir la enseñanza','Edición directa de puntos'],['Faltaba trazabilidad','Módulo de producción IIoT con evidencia en CSV']];
+  $('#fb').innerHTML=FB.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('');
+})();
+
+/* ===== MES ===== */
+(function(){
+  const L=[[4,'Negocio y nube',['Hoja de cálculo «PRODUCCIÓN MOVEO» (pestañas Estado y Eventos)','Monitoreo remoto desde cualquier dispositivo']],[3,'MES: operaciones de manufactura',['Panel «Producción conectada»','Registro de piezas, eventos y telemetría en CSV','Orden de producción y lote']],[2,'Supervisión y control',['server.py: control central y trayectorias enseñadas','vision_service.py: tamaño, color y validación','Gemelo digital de la célula']],[1,'Control en tiempo real',['ESP32: pulsos, watchdog y paro de emergencia','Drivers TB6600 y A4988','Mini puente H de la banda']],[0,'Proceso físico',['Manipulador BCN3D Moveo','Banda transportadora','Cámara USB y cubos de 5 y 7 cm']]];
+  const root=$('#isa');
+  function draw(sel){root.innerHTML=L.map(l=>'<button type="button" class="'+(l[0]===3?'mes':'')+'" aria-pressed="'+(l[0]===sel)+'" data-l="'+l[0]+'"><b>Nivel '+l[0]+'</b><span>'+esc(l[1])+(l[0]===sel?'<br><em>'+l[2].map(esc).join(' · ')+'</em>':'')+'</span></button>').join('');
+    root.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>draw(+b.dataset.l)))}
+  draw(3);
+  const M=[['Asignación y estado de recursos','El controlador reporta su estado (sin referencia, listo, procesando, paro o falla), la conexión USB y si el control está armado','Total'],['Programación y despacho de producción','El panel incluye lote y orden; cada tamaño se despacha a su trayectoria enseñada','Parcial'],['Despacho de unidades de producción','La visión decide la secuencia de cubo grande o pequeño y el sistema detiene o reanuda la banda','Total'],['Control de documentos','Las trayectorias se exportan en JSON y la configuración conserva respaldos antes de cada cambio','Parcial'],['Recolección y adquisición de datos','Piezas, eventos y telemetría en CSV a cuatro lecturas por segundo y envío del estado a una hoja de cálculo','Total'],['Gestión de la calidad','Validación de cada cubo por tamaño y color, con motivo del rechazo e indicador de calidad','Total'],['Gestión de procesos','Ciclo automático con estados definidos, paro de emergencia y watchdog','Total'],['Gestión de mantenimiento','Registro de fallas y paros y tiempo de falla; no existe plan preventivo','Parcial'],['Seguimiento e historial del producto','Una fila por cubo con hora, color, tamaño, confianza y resultado; sin identificador de lote entre equipos','Parcial'],['Análisis del desempeño','Ciclo promedio, piezas por hora, utilización, disponibilidad y calidad en el panel','Total'],['Gestión de mano de obra','No aplica: un solo operador atiende la célula','Nula']];
+  const cl={Total:'ok',Parcial:'warn',Nula:''};const tb=$('#mt');
+  function dm(f){tb.innerHTML=M.filter(r=>!f||r[2]===f).map(r=>'<tr><td><b>'+esc(r[0])+'</b></td><td>'+esc(r[1])+'</td><td><span class="pill '+cl[r[2]]+'">'+r[2]+'</span></td></tr>').join('')}
+  const n=k=>M.filter(r=>r[2]===k).length;
+  chips($('#mchips'),[{label:'Todas (11)'},{label:'Total ('+n('Total')+')',f:'Total'},{label:'Parcial ('+n('Parcial')+')',f:'Parcial'},{label:'Nula ('+n('Nula')+')',f:'Nula'}],it=>dm(it.f));dm();
+  const G=['Definir órdenes de producción con cantidad objetivo y avance, para que el panel indique el cumplimiento del lote.','Asignar un identificador a cada pieza para seguirla entre la banda de la célula y las de otros equipos.','Sustituir los CSV por una base de datos y conectar el MES con el sistema de la planta.','Medir el tiempo de ciclo ideal para calcular el rendimiento y el OEE de forma directa.','Agregar alarmas y una torreta de señalización para paros y esperas de material.'];
+  $('#gaps').innerHTML=G.map((g,i)=>'<div class="card"><div class="pill info" style="margin-bottom:10px">Mejora '+(i+1)+'</div><p style="margin:0;font-size:15.5px">'+esc(g)+'</p></div>').join('');
+})();
+
+/* ===== COSTOS ===== */
+(function(){
+  const A=[['Motor a pasos NEMA 17 17HS4401 (WE-R2.4)',3,528.87],['Motor a pasos 28BYJ-48 (muñeca del WE-R2.4)',3,195.00],['Servomotores MG996R, paquete de 6',1,374.00],['Drivers A4988, paquete de 10',1,220.00],['Mini puente H TC1508A (banda)',1,45.00],['Puente H de potencia L298N',1,95.00],['Rodamientos 608-2ZZ, paquete',1,89.10],['Balines de plástico, 1000 piezas',1,56.58],['Grasa lubricante, kit de 5',1,125.00],['Adhesivo instantáneo',1,159.00],['Kit de tornillería de 1112 piezas',2,374.40],['Kit de desarmadores de precisión',1,105.00],['Filamento PETG rosa, 1 kg',1,298.24],['Filamento PETG morado, 1.75 mm',1,244.34],['Filamento PLA morado claro, 1 kg',1,320.00],['Modelo 3D «Brazo 4DOF» (Cults3D)',1,47.91]];
+  const B=[['Motor a pasos NEMA 23 (J1 y J2, con el Moveo)',3,1260.00],['Motor a pasos NEMA 17 (J3 a J5, con el Moveo)',3,528.87],['Drivers TB6600, uno por motor',6,804.60],['Microcontrolador ESP32',1,161.40],['Fuente conmutada de 12 V y 30 A',1,420.00],['Cámara USB',1,250.00],['Motor de CD de la banda, 6 V',1,60.00],['Pulsador de paro NC y resistencias de 10 kΩ',1,40.00]];
+  function tbl(id,rows,k){$(id).innerHTML=rows.map((r,i)=>'<tr><td><input type="checkbox" checked data-k="'+k+'" data-i="'+i+'" aria-label="Incluir '+esc(r[0])+'" style="accent-color:var(--acc)"></td><td>'+esc(r[0])+'</td><td class="n">'+r[1]+'</td><td class="n">'+mon(r[2])+'</td></tr>').join('')}
+  tbl('#c1',A,'a');tbl('#c2',B,'b');
+  function sum(rows,k){let s=0;document.querySelectorAll('input[data-k='+k+']').forEach(c=>{if(c.checked)s+=rows[+c.dataset.i][2]});return s}
+  function upd(){const a=sum(A,'a'),b=sum(B,'b');$('#t1').textContent=mon(a);$('#t2').textContent=mon(b);$('#t3').textContent=mon(a+b)}
+  document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.k)upd()});upd();
+  window.__costs=()=>[sum(A,'a'),sum(B,'b')];
+})();
+
+/* ===== GALERÍA ===== */
+(function(){
+  const G=[
+   ['f2','Célula','Fig. 1.1 · Vista general: Moveo, banda, cámara cenital y computadora de control'],
+   ['f74','Célula','Fig. 11.2a · El manipulador con un cubo rojo junto a la estación fija'],
+   ['f75','Célula','Fig. 11.2b · El manipulador con el cubo sobre la banda impresa'],
+   ['f80','Célula','Fig. 13.3 · Prueba del Moveo junto a la estación de cubos de colores'],
+   ['f69','Célula','Fig. 10.1 · Distribución física de la célula en el laboratorio'],
+   ['f70','Célula','Fig. 10.2 · Banda terminada con tramos motriz, central y tensor'],
+   ['f72','Célula','Fig. 10.4a · Cubos de colores y tamaños usados en las pruebas'],
+   ['f73','Célula','Fig. 10.4b · Estación de trabajo con la computadora de control'],
+   ['f76','Célula','Fig. 12.1 · Moveo en postura vertical con las correas GT2'],
+   ['f62','Hardware','Fig. 9.1 · Estado inicial del Moveo (vista 1)'],
+   ['f63','Hardware','Fig. 9.1 · Estado inicial del Moveo (vista 2)'],
+   ['f64','Hardware','Fig. 9.1 · Estado inicial del Moveo (vista 3)'],
+   ['f66','Hardware','Fig. 9.3a · Electrónica de control armada en protoboard'],
+   ['f67','Hardware','Fig. 9.3b · Electrónica de control, cables rotulados por motor'],
+   ['f29','Hardware','Fig. 4.5 · Drivers TB6600 rotulados con el motor NEMA 23'],
+   ['f9','Hardware','Fig. 3.4 · Cadena de eslabones de la banda, vista superior'],
+   ['f31','Hardware','Fig. 4.6 · Piezas de la banda en el laminador'],
+   ['f19','Hardware','Fig. 3.10 · Diseño de la pinza en Fusion 360'],
+   ['f22','Hardware','Fig. 4.1a · CAD del gabinete electrónico con bandeja extraíble'],
+   ['f45','Hardware','Fig. 5.9 · Circuito del brazo WE-R2.4'],
+   ['f38','Hardware','Fig. 5.4 · Impresión de piezas del WE-R2.4'],
+   ['f35','Hardware','Fig. 5.3 · Resultado del corte de piezas de la carcasa'],
+   ['f56','Hardware','Fig. 7.1 · Problemas de diseño en la unión de articulaciones del WE-R2.4'],
+   ['f59','Hardware','Fig. 7.2 · Interior del reductor del WE-R2.4'],
+   ['f47','Software','Fig. 6.1 · Interfaz de visión artificial, versión final'],
+   ['f71','Software','Fig. 10.3 · Zonas DECISION, AGARRE y fin de zona'],
+   ['f49','Software','Fig. 6.3a · BRAZO Motion Studio: estudio con gemelo digital'],
+   ['f50','Software','Fig. 6.3b · Simulación del proceso'],
+   ['f78','Software','Fig. 12.3 · Panel Producción conectada en la corrida de validación'],
+   ['f79','Software','Fig. 13.1 · Panel de Producción con indicadores y estado'],
+   ['f77','Software','Fig. 12.2 · Telemetría en la hoja «PRODUCCIÓN MOVEO»'],
+   ['f21','Software','Fig. 3.11b · Gemelo digital del Moveo en la célula'],
+   ['f11','Software','Fig. 3.5a · Primer gemelo de BRAZO Motion Studio'],
+   ['f17','Software','Fig. 3.8b · Gemelo del brazo de seis ejes con visión'],
+   ['f7','Software','Fig. 3.3a · Primera versión del simulador de clasificación'],
+   ['f12','Software','Fig. 3.6 · Primera interfaz de control (RoboStudio Web)'],
+   ['e10','WE-R2.4','Esquema del circuito de prueba: ESP32, drivers y fuente de 12 V'],
+   ['e14','WE-R2.4','Circuito del brazo en protoboard con drivers verdes y rojos'],
+   ['e16','WE-R2.4','Pieza impresa del WE-R2.4 en filamento lila'],
+   ['e20','WE-R2.4','Engranes del reductor en el laminador'],
+   ['e23','WE-R2.4','Diseño de la corona del reductor'],
+   ['e21','WE-R2.4','Esquema de actuadores: motores NEMA 17 pequeños y grandes'],
+   ['e29','Software','Primera interfaz con gemelo digital básico del WE-R2.4'],
+   ['twin-dark-hd','Software','Gemelo digital del Moveo con la banda y las zonas de depósito'],
+   ['celula-vista','Célula','Vista general de la célula con el gemelo digital en la laptop'],
+   ['e44','Software','Gemelo digital con la banda actualizada'],
+   ['e61','Hardware','Driver TB6600 con los bornes de señal y alimentación']
+  ];
+  const gal=$('#gal');
+  function draw(c){gal.innerHTML=G.filter(g=>!c||g[1]===c).map(g=>'<button type="button" data-full="img/'+g[0]+'.jpg" data-cap="'+esc(g[2])+'"><img src="img/'+g[0]+'.jpg" alt="'+esc(g[2])+'" loading="lazy"><span>'+esc(g[2])+'</span></button>').join('')}
+  chips($('#gchips'),[{label:'Todas ('+G.length+')'},{label:'Célula',c:'Célula'},{label:'Hardware',c:'Hardware'},{label:'Software',c:'Software'},{label:'WE-R2.4',c:'WE-R2.4'}],it=>draw(it.c));draw();
+  const dlg=$('#dlg');
+  document.addEventListener('click',e=>{const t=e.target.closest('[data-full]');if(t){$('#dimg').src=t.dataset.full;$('#dimg').alt=t.dataset.cap;$('#dcap').textContent=t.dataset.cap;if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','')}
+    else if(e.target===dlg)dlg.close()});
+  $('#dx').addEventListener('click',()=>dlg.close());
+})();
+
+
+/* ===== EVIDENCIAS ===== */
+(function(){
+  const S=[['e18','Carcasa cónica impresa del WE-R2.4 con el reductor a la vista'],['e36','Tren de engranes planetarios impreso dentro de la carcasa'],['e25','Carcasa del WE-R2.4 con su tapa impresa'],['e64','Electrónica del WE-R2.4: ESP32, reguladores y drivers en protoboards'],['e65','Drivers rojos y cableado del WE-R2.4, con el motor rotulado']];
+  const M=[['u9','Moveo sosteniendo un cubo rojo sobre la banda; al fondo, bandas de otros equipos'],['u5','Moveo con un cubo azul sobre el carrete de filamento que sirve de estación de cubos'],['u2','Moveo en posición vertical junto a la banda impresa y el poste de la cámara'],['u3','Moveo con un cubo amarillo en la banda y la interfaz de control en la laptop'],['u4','Cubos de colores y banda impresa en el laboratorio'],['u6','Banda impresa vista desde arriba: eslabones rosas con eslabones claros'],['u1','Driver 1 del motor 1 (NEMA 17): bornes ENA, DIR y PUL y alimentación de 9 a 42 VDC'],['u7','Base con cono y caja de electrónica en Fusion, vista cerrada'],['u8','Base de electrónica con la bandeja extraíble abierta'],['u10','Moveo llevando un cubo rojo a la estación de cubos']];
+  const mk=(L,c)=>L.map(g=>'<button type="button" data-full="img/'+g[0]+'.jpg" data-cap="'+esc(g[1])+'"><img src="img/'+g[0]+'.jpg" alt="'+esc(g[1])+'" loading="lazy"><span>'+esc(g[1])+'</span></button>').join('');
+  $('#strip').innerHTML=mk(S);$('#mos').innerHTML=mk(M);
+})();
+
+/* ===== CIERRE ===== */
+(function(){
+  const O=[['Fabricar y diagnosticar el WE-R2.4','Capítulos 3, 5 y 7','Cumplido; el brazo no operó por el par del motor 2','warn'],['Formular el rediseño planetario 5:1','Apartados 3.3 y 8.2','Cumplido en análisis; sin fabricar','warn'],['Seleccionar el manipulador','Capítulo 2','Cumplido','ok'],['Implementar electrónica y potencia','Capítulos 4 y 9','Cumplido','ok'],['Desarrollar la visión artificial','Apartados 6.2, 6.11 y 10.5','Cumplido','ok'],['Programar control, protocolo e interfaz','Capítulo 6','Cumplido','ok'],['Validar en entornos virtuales','Apartados 3.5, 3.8 y 6.14','Cumplido','ok'],['Analizar la célula como sistema MES','Apartado 6.15','Cumplido','ok'],['Cuantificar el desempeño','Capítulos 12 y 13','Cumplido con la corrida de validación; pendiente un lote mayor','warn']];
+  $('#obj').innerHTML=O.map(r=>'<tr><td><b>'+esc(r[0])+'</b></td><td>'+esc(r[1])+'</td><td><span class="pill '+r[3]+'">'+esc(r[2])+'</span></td></tr>').join('');
+  const D=[['Backlash','Juego muerto entre engranes o poleas que hace que el eje no responda al invertir el giro.'],['Factor de seguridad (FS)','Cociente entre el par disponible y el requerido. Por debajo de 1 la carga no se sostiene.'],['Gemelo digital','Modelo virtual de la célula sincronizado con el control, para probar antes de mover el hardware.'],['Homografía','Matriz de 3×3 que proyecta los píxeles de la imagen al plano de la banda en milímetros.'],['HSV','Espacio de color de matiz, saturación y valor; en OpenCV H va de 0 a 179.'],['IIoT','Internet industrial de las cosas: datos de producción registrados y enviados a la nube.'],['Cinemática inversa (IK)','Cálculo de los ángulos articulares que llevan la herramienta a un punto del espacio.'],['MES','Sistema de ejecución de manufactura: registra y analiza la producción mientras ocurre (nivel 3 de ISA-95).'],['OEE','Efectividad global del equipo: disponibilidad × rendimiento × calidad.'],['PWM','Modulación por ancho de pulso, usada para la pinza y la velocidad de la banda.'],['STEP/DIR','Un pulso por micropaso y una señal de sentido que reciben los drivers de los motores.'],['Watchdog','Vigilante que corta los actuadores si no recibe el latido de la PC dentro del tiempo límite.']];
+  $('#gl').innerHTML=D.map(d=>'<dt>'+esc(d[0])+'</dt><dd>'+esc(d[1])+'</dd>').join('');
+})();
+})();
+
+(function(){
+  var b=document.getElementById('themebtn'),l=document.getElementById('themelbl'),r=document.documentElement;
+  function ap(t){r.setAttribute('data-theme',t);b.setAttribute('aria-pressed',t==='light');l.textContent=t==='light'?'Modo oscuro':'Modo claro';var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='light'?'#f3f5f9':'#0b0f15'}
+  ap(r.getAttribute('data-theme')||'dark');
+  b.addEventListener('click',function(){var t=r.getAttribute('data-theme')==='light'?'dark':'light';ap(t);try{localStorage.setItem('tema',t)}catch(e){}});
+})();
+</script>
